@@ -49,23 +49,6 @@ const PRODUCTS = [
     ]
   },
   {
-    "id": "DO-MOU-001",
-    "nombre": "Mouse inalámbrico Logitech M170",
-    "detalle": "Inalámbrico y compacto, con receptor USB. Para el uso de todos los días.",
-    "fotos": [
-      "img/productos/LOGITECH_170_1.webp",
-      "img/productos/LOGITECH_170_2.webp",
-      "img/productos/LOGITECH_170_3.webp",
-      "img/productos/LOGITECH_170_4.webp"
-    ],
-    "precio": null,
-    "destacado": false,
-    "portada": false,
-    "categorias": [
-      "mouse"
-    ]
-  },
-  {
     "id": "DO-MOU-002",
     "nombre": "Mouse Bluetooth Logitech M240",
     "detalle": "Bluetooth, silencioso y liviano. Ideal para notebook, tablet y oficina.",
@@ -198,6 +181,21 @@ const PRODUCTS = [
     "portada": false,
     "categorias": [
       "otros"
+    ]
+  },
+  {
+    "id": "DO-MOU-003",
+    "nombre": "Mouse inalámbrico Logitech M170 Rojo",
+    "detalle": "Inalámbrico y compacto, con receptor USB. En color rojo, para el uso de todos los días.",
+    "fotos": [
+      "img/productos/LOGITECH_170_ROJO_1.webp",
+      "img/productos/LOGITECH_170_ROJO_2.webp"
+    ],
+    "precio": 16990,
+    "destacado": false,
+    "portada": false,
+    "categorias": [
+      "mouse"
     ]
   }
 ];
