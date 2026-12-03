@@ -88,7 +88,8 @@ const PRECIOS_ELIT = {
   },
   "DO-MON-003": {
     "precio": 223490,
-    "stock": true
+    "stock": false,
+    "sinStockDesde": "2026-12-03"
   },
   "DO-MOU-002": {
     "precio": 36490,
