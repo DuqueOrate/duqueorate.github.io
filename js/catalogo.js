@@ -9,7 +9,7 @@ const PRODUCTS = [
       "img/productos/KIT_LOGITECH_1.webp",
       "img/productos/KIT_LOGITECH_2.webp"
     ],
-    "precio": 45000,
+    "precio": 38490,
     "destacado": true,
     "portada": true,
     "categorias": [
