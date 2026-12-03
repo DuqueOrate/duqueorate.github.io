@@ -51,27 +51,27 @@ const PRECIOS_ELIT = {
     "stock": true
   },
   "DO-KIT-001": {
-    "precio": 74990,
+    "precio": 72490,
     "stock": true
   },
   "DO-KIT-003": {
-    "precio": 37490,
+    "precio": 35990,
     "stock": true
   },
   "DO-KIT-004": {
-    "precio": 55990,
+    "precio": 53990,
     "stock": true
   },
   "DO-KIT-005": {
-    "precio": 73990,
+    "precio": 71490,
     "stock": true
   },
   "DO-KIT-006": {
-    "precio": 75490,
+    "precio": 73490,
     "stock": true
   },
   "DO-KIT-007": {
-    "precio": 95990,
+    "precio": 92990,
     "stock": true
   },
   "DO-MEM-001": {
