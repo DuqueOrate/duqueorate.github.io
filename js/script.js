@@ -24,7 +24,7 @@ const CONFIG = {
   // Productos sin stock: se muestran como "Consultar disponibilidad" hasta este límite; el resto se oculta
   sinStockMax: 3, // como máximo, cuántos a la vez
   sinStockDias: 10, // pasados estos días sin stock, se ocultan del todo
-  // Descuento de los kits si todavía no llegó el precio de la tarea diaria (el oficial está en data/kits.json)
+  // Descuento de los kits si todavía no llegó el precio de la tarea diaria (el oficial lo calcula el motor de precios)
   descuentoKits: 0.08,
   // Datos legales del pie. cuit vacío = no se muestra esa línea.
   cuit: "",

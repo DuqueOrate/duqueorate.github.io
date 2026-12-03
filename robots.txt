@@ -1,7 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /data/
-Disallow: /scripts/
-Disallow: /docs/
 
 Sitemap: https://duqueorate.github.io/sitemap.xml
