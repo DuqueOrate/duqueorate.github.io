@@ -1,0 +1,141 @@
+// Actualiza js/precios.js con el precio de venta y la disponibilidad de los productos de Elit.
+//
+// Lo corre la tarea automática de GitHub (.github/workflows/precios-elit.yml) con estos secretos:
+//   ELIT_USER_ID, ELIT_TOKEN  -> Elit, Mi cuenta > Integración API
+//   PRECIOS_CONFIG            -> márgenes y redondeo, en JSON (ver docs/PRECIOS.md)
+// En el repo público solo queda el precio final y si hay stock: nada de costos, márgenes ni cantidades.
+
+import { readFile, writeFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+
+const API = process.env.ELIT_API_URL || "https://clientes.elit.com.ar/v1/api/productos";
+const SALIDA = "js/precios.js";
+const MAX_CAMBIO = 0.35; // si un precio se mueve más que esto de una vez, no se publica y se avisa
+
+const log = (...a) => console.log(...a);
+const aviso = (msg) => console.log(`::warning::${msg}`);
+
+export const CONFIG_BASE = {
+  markup_default: 0.3,
+  markup: {},
+  colchon_dolar: 0,
+  redondeo: [
+    { hasta: 100000, multiplo: 500, restar: 10 }, // 23.817 -> 23.990
+    { hasta: null, multiplo: 5000, restar: 0 }, // 229.994 -> 230.000
+  ],
+};
+
+function leerConfig() {
+  const crudo = process.env.PRECIOS_CONFIG;
+  if (!crudo) return CONFIG_BASE;
+  const c = JSON.parse(crudo);
+  return { ...CONFIG_BASE, ...c, markup: { ...(c.markup || {}) } };
+}
+
+export function redondear(valor, tramos) {
+  const t = tramos.find((x) => x.hasta == null || valor < x.hasta) || tramos[tramos.length - 1];
+  return Math.ceil((valor + t.restar) / t.multiplo) * t.multiplo - t.restar;
+}
+
+// Costo final en pesos, con IVA e impuestos internos (como monotributista el IVA no se recupera).
+// pvp_ars de Elit ya trae impuestos y el dólar del día; si en Elit quedó un markup cargado, se lo sacamos.
+export function costoFinal(p) {
+  const markupElit = Number(p.markup || 0);
+  if (Number(p.pvp_ars) > 0) return Number(p.pvp_ars) / (1 + markupElit / 100);
+  const cot = Number(p.moneda) === 2 ? Number(p.cotizacion) : 1;
+  return (Number(p.precio) * (1 + Number(p.iva || 0) / 100) + Number(p.impuesto_interno || 0)) * cot;
+}
+
+async function consultarElit(idElit) {
+  if (process.env.ELIT_MOCK_FILE) {
+    const mock = JSON.parse(await readFile(process.env.ELIT_MOCK_FILE, "utf8"));
+    return mock[idElit] ?? null;
+  }
+  const res = await fetch(`${API}?limit=1&id=${encodeURIComponent(idElit)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ user_id: Number(process.env.ELIT_USER_ID), token: process.env.ELIT_TOKEN }),
+  });
+  if (!res.ok) throw new Error(`Elit respondió ${res.status} para el producto ${idElit}`);
+  const data = await res.json();
+  const lista = Array.isArray(data) ? data : data.resultado || [];
+  return lista.find((x) => String(x.id) === String(idElit)) || null;
+}
+
+async function leerJs(archivo, expresion) {
+  try {
+    const src = await readFile(archivo, "utf8");
+    return new Function(`${src}; return ${expresion};`)();
+  } catch {
+    return null;
+  }
+}
+
+async function main() {
+  if (!process.env.ELIT_MOCK_FILE && (!process.env.ELIT_USER_ID || !process.env.ELIT_TOKEN)) {
+    aviso("Faltan los secretos ELIT_USER_ID y ELIT_TOKEN: no se actualizó nada. Cargalos en Settings > Secrets and variables > Actions.");
+    return;
+  }
+  const config = leerConfig();
+  const mapa = Object.fromEntries(
+    Object.entries(JSON.parse(await readFile("data/elit-productos.json", "utf8"))).filter(([k]) => !k.startsWith("_"))
+  );
+
+  // Precio publicado hoy: el de catalogo.js, pisado por el último precios.js
+  const anteriores = {};
+  const cat = await leerJs("js/catalogo.js", "[...PRODUCTS, ...KITS]");
+  (cat || []).forEach((x) => { if (x.precio != null) anteriores[x.id] = x.precio; });
+  const previo = (await leerJs(SALIDA, "PRECIOS_ELIT")) || {};
+  Object.entries(previo).forEach(([id, v]) => { if (v.precio != null) anteriores[id] = v.precio; });
+
+  const salida = {};
+  let leidos = 0;
+  for (const [idWeb, idElit] of Object.entries(mapa)) {
+    let p;
+    try {
+      p = await consultarElit(idElit);
+    } catch (e) {
+      aviso(`${idWeb}: ${e.message}. Queda como estaba.`);
+    }
+    if (!p) {
+      if (previo[idWeb]) salida[idWeb] = previo[idWeb];
+      aviso(`${idWeb}: no se pudo leer el producto ${idElit} de Elit. Queda como estaba.`);
+      continue;
+    }
+    leidos++;
+    const antes = anteriores[idWeb] ?? null;
+    const costo = costoFinal(p);
+    if (!(Number(p.stock_total) > 0) || !(costo > 0)) {
+      salida[idWeb] = { precio: antes, stock: false };
+      log(`${idWeb}: sin stock en Elit, se oculta en la web.`);
+      continue;
+    }
+    const markup = config.markup[idWeb] ?? config.markup_default;
+    const colchon = Number(p.moneda) === 2 ? Number(config.colchon_dolar || 0) : 0;
+    let precio = redondear(costo * (1 + markup) * (1 + colchon), config.redondeo);
+    if (antes && Math.abs(precio - antes) / antes > MAX_CAMBIO && process.env.FORZAR !== "true") {
+      aviso(`${idWeb}: pasaría de $${antes} a $${precio} (más de ${MAX_CAMBIO * 100}%). Queda $${antes}. Si está bien, corré la tarea a mano con "forzar".`);
+      precio = antes;
+    }
+    salida[idWeb] = { precio, stock: true };
+    log(`${idWeb}: $${antes ?? "-"} -> $${precio}`);
+  }
+
+  if (!leidos) throw new Error("No se pudo leer ningún producto de Elit. Revisá el token o si cambió la API.");
+
+  const ordenado = Object.fromEntries(Object.keys(salida).sort().map((k) => [k, salida[k]]));
+  await writeFile(
+    SALIDA,
+    "// GENERADO AUTOMÁTICAMENTE con datos de Elit (scripts/actualizar-precios.mjs). No editar a mano.\n" +
+      "// Pisa el precio y la disponibilidad de catalogo.js para los productos que vienen de Elit.\n" +
+      `const PRECIOS_ELIT = ${JSON.stringify(ordenado, null, 2)};\n`
+  );
+  log(`Listo: ${Object.keys(ordenado).length} productos en ${SALIDA}.`);
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((e) => {
+    console.error(`::error::${e.message}`);
+    process.exit(1);
+  });
+}

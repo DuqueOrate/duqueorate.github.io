@@ -1,0 +1,11 @@
+{
+  "_ayuda": "Qué producto de la web corresponde a qué producto de Elit. Clave: el ID de la planilla. Valor: el número del link de Elit (elit.com.ar/producto/NUMERO-...). No es información sensible.",
+  "DO-IMP-001": 6006,
+  "DO-MOU-002": 17080,
+  "DO-COM-002": 3988,
+  "DO-PAR-002": 9053,
+  "DO-IMP-002": 17156,
+  "DO-PEN-002": 10674,
+  "DO-PEN-003": 16632,
+  "DO-MOU-003": 6307
+}

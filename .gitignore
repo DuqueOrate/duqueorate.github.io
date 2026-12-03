@@ -1,0 +1,6 @@
+# Nunca subir planillas, costos ni notas internas
+*.xlsx
+*.xls
+*.csv
+_planilla/
+.env
