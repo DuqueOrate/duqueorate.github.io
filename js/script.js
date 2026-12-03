@@ -222,11 +222,19 @@ function crearMedia(item) {
       d.addEventListener("click", (e) => { e.stopPropagation(); ir(i); });
       dots.append(d);
     });
-    img.addEventListener("click", () => ir(actual + 1));
-    img.style.cursor = "pointer";
     media.append(dots);
   }
   return media;
+}
+
+// Link que abre la ficha del producto (con dirección propia: #p-nombre-del-producto)
+function linkFicha(item) {
+  const a = document.createElement("a");
+  a.href = `#p-${slug(item.nombre)}`;
+  a.className = "link-ficha";
+  a.textContent = item.nombre;
+  a.addEventListener("click", (e) => { e.preventDefault(); abrirFicha(item); });
+  return a;
 }
 
 function crearCard(item) {
@@ -234,10 +242,13 @@ function crearCard(item) {
   card.className = "card";
 
   const h3 = document.createElement("h3");
-  h3.textContent = item.nombre;
+  h3.append(linkFicha(item));
   const p = document.createElement("p");
   p.textContent = item.detalle;
-  card.append(crearMedia(item));
+  const media = crearMedia(item);
+  media.addEventListener("click", (e) => { if (!e.target.closest(".dots")) abrirFicha(item); });
+  media.classList.add("abre-ficha");
+  card.append(media);
   if (item.etiqueta || item.sinStock) {
     const tag = document.createElement("span");
     tag.className = "mono etiqueta";
@@ -643,7 +654,7 @@ function renderBento() {
     if (!item) return;
     const titulo = document.createElement("h2"); // h2: la portada va justo después del h1
     titulo.className = "tile-title";
-    titulo.textContent = item.nombre;
+    titulo.append(linkFicha(item));
     if (tile.classList.contains("tile-wide")) {
       const info = document.createElement("div");
       info.className = "tile-info";
@@ -665,7 +676,7 @@ function renderBento() {
     const info = document.createElement("div");
     info.className = "kit-info";
     const nombre = document.createElement("strong");
-    nombre.textContent = k.nombre;
+    nombre.append(linkFicha(k));
     const detalle = document.createElement("small");
     detalle.textContent = (k.componentes || []).map((c) => (buscar(c.id) || {}).nombre).filter(Boolean).join(" + ");
     const pr = document.createElement("span");
@@ -734,6 +745,81 @@ function iniciarCotizador() {
   });
 }
 
+// ---------- Ficha de producto: ventana con fotos, datos, precio, "+" y compartir ----------
+const slug = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+let fichaActual = null;
+
+function abrirFicha(item, cambiarDireccion = true) {
+  const dlg = $("#ficha");
+  if (!dlg || !item) return;
+  fichaActual = item;
+  const media = $("#ficha-media");
+  media.replaceChildren(crearMedia(item));
+  $("#ficha-etiqueta").textContent = item.sinStock ? "Sin stock" : item.etiqueta || "";
+  $("#ficha-etiqueta").hidden = !(item.sinStock || item.etiqueta);
+  $("#ficha-titulo").textContent = item.nombre;
+  $("#ficha-detalle").textContent = item.detalle || "";
+  const datos = $("#ficha-datos");
+  datos.replaceChildren();
+  const filas = (typeof FICHAS !== "undefined" && FICHAS[item.id]) || [];
+  filas.forEach(([k, v]) => {
+    const dt = document.createElement("dt"); dt.textContent = k;
+    const dd = document.createElement("dd"); dd.textContent = v;
+    datos.append(dt, dd);
+  });
+  datos.hidden = !filas.length;
+  const incluye = $("#ficha-incluye");
+  incluye.replaceChildren();
+  (item.componentes || []).forEach((c) => {
+    const li = document.createElement("li");
+    li.textContent = `${c.cantidad} × ${(buscar(c.id) || {}).nombre || ""}`;
+    incluye.append(li);
+  });
+  incluye.hidden = !(item.componentes || []).length;
+  $("#ficha-pie").replaceChildren(crearPie(item, "ficha-foot"));
+  if (cambiarDireccion) history.replaceState(null, "", `#p-${slug(item.nombre)}`);
+  if (!dlg.open) dlg.showModal();
+  evento("view_item", { currency: "ARS", value: item.precio || 0, items: [{ item_id: item.id, item_name: item.nombre, price: item.precio || 0 }] });
+}
+
+function cerrarFicha() {
+  const dlg = $("#ficha");
+  if (dlg && dlg.open) dlg.close();
+}
+
+async function compartirFicha() {
+  const item = fichaActual;
+  if (!item) return;
+  const url = `https://duqueorate.github.io/p/${slug(item.nombre)}.html`;
+  const texto = `${item.nombre}${item.precio != null ? ` a ${formatoPrecio(item.precio)}` : ""} en Duque Orate`;
+  evento("share", { method: navigator.share ? "nativo" : "whatsapp", item_id: item.id });
+  if (navigator.share) {
+    try { await navigator.share({ title: item.nombre, text: texto, url }); return; } catch (err) { if (err && err.name === "AbortError") return; }
+  }
+  window.open(`https://wa.me/?text=${encodeURIComponent(`${texto}: ${url}`)}`, "_blank", "noopener");
+}
+
+function iniciarFichas() {
+  const dlg = $("#ficha");
+  if (!dlg) return;
+  $("#ficha-cerrar").addEventListener("click", cerrarFicha);
+  $("#ficha-compartir").addEventListener("click", compartirFicha);
+  // Tocar afuera de la ficha la cierra
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) cerrarFicha(); });
+  dlg.addEventListener("close", () => {
+    fichaActual = null;
+    if (location.hash.startsWith("#p-")) history.replaceState(null, "", location.pathname + location.search);
+  });
+  const desdeDireccion = () => {
+    const m = location.hash.match(/^#p-(.+)$/);
+    if (!m) return;
+    const item = [...PRODUCTS, ...KITS].find((x) => slug(x.nombre) === m[1]);
+    if (item) abrirFicha(item, false);
+  };
+  window.addEventListener("hashchange", desdeDireccion);
+  desdeDireccion();
+}
+
 // ---------- Portada en celular: el texto largo y las categorías se pliegan en "Ver más" ----------
 function iniciarHeroPlegable() {
   const hero = $(".tile-hero");
@@ -783,7 +869,7 @@ function publicarDatosProductos() {
         price: x.precio,
         priceCurrency: "ARS",
         availability: x.sinStock ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
-        url: base + "#productos",
+        url: `${base}p/${slug(x.nombre)}.html`,
       },
     },
   }));
@@ -820,4 +906,5 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#tile-wa").addEventListener("click", () => evento("contacto_whatsapp", { origen: "portada" }));
   iniciarLegal();
   publicarDatosProductos();
+  iniciarFichas();
 });

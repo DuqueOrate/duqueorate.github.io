@@ -58,9 +58,12 @@ jobs:
         run: |
           npm install --no-save --no-package-lock sharp@0.33.5
           node scripts/bajar-fotos.mjs
+      - name: Armar páginas para compartir productos
+        continue-on-error: true
+        run: node scripts/generar-fichas.mjs
       - name: Publicar si cambió algo
         run: |
-          git add -A js/precios.js img/productos
+          git add -A js/precios.js img/productos img/og p sitemap.xml
           if git diff --cached --quiet; then
             echo "Sin cambios."
             exit 0
