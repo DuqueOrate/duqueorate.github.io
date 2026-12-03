@@ -138,6 +138,7 @@ body[data-modo="empresas"] [data-solo="casa"]{display:none !important}
 .card{background:var(--blanco);border:1px solid var(--linea);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,box-shadow .15s}
 .card:hover{border-color:#C9BEA6;box-shadow:0 10px 24px rgba(18,32,26,.07)}
 .card h3{margin:0}
+.card .etiqueta{align-self:flex-start}
 .card p{margin:0;font-size:.92rem}
 .card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:10px}
 .media{position:relative;aspect-ratio:1/1;background:var(--blanco);border-radius:10px;margin-bottom:8px;overflow:hidden;display:grid;place-items:center}

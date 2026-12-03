@@ -311,10 +311,207 @@ const PRODUCTS = [
       "teclado",
       "mouse"
     ]
+  }  ,
+  {
+    "id": "DO-AUR-004",
+    "nombre": "Auriculares in-ear inalámbricos Klip Xtreme con cancelación de ruido",
+    "detalle": "Bluetooth, hasta 17 h de batería con el estuche, controles táctiles.",
+    "fotos": [
+      "img/productos/KLIP_KTE015_1.webp",
+      "img/productos/KLIP_KTE015_2.webp"
+    ],
+    "precio": null,
+    "destacado": false,
+    "portada": false,
+    "mostrar": false,
+    "categorias": [
+      "auriculares"
+    ]
+  },
+  {
+    "id": "DO-OTR-001",
+    "nombre": "Estuche Xtech con cables y adaptadores USB-C",
+    "detalle": "Estuche compacto con cable y adaptadores USB-C, Lightning y micro USB.",
+    "fotos": [
+      "img/productos/XTECH_XTC570_1.webp",
+      "img/productos/XTECH_XTC570_2.webp"
+    ],
+    "precio": null,
+    "destacado": false,
+    "portada": false,
+    "mostrar": false,
+    "categorias": [
+      "otros"
+    ]
+  },
+  {
+    "id": "DO-PAR-004",
+    "nombre": "Xtech Gilmour 5 en 1: parlante, despertador y cargador inalámbrico",
+    "detalle": "Parlante Bluetooth con reloj despertador, cargador inalámbrico para el celular, luz nocturna y termómetro.",
+    "fotos": [
+      "img/productos/XTECH_GILMOUR_1.webp",
+      "img/productos/XTECH_GILMOUR_2.webp",
+      "img/productos/XTECH_GILMOUR_3.webp"
+    ],
+    "precio": null,
+    "destacado": false,
+    "portada": false,
+    "mostrar": false,
+    "categorias": [
+      "parlante"
+    ]
+  },
+  {
+    "id": "DO-CAM-001",
+    "nombre": "Cámara Wi-Fi Ezviz H6c 3 MP 360°",
+    "detalle": "Cámara para interior que gira 360°, con visión nocturna, audio de dos vías y app para el celular.",
+    "fotos": [
+      "img/productos/EZVIZ_H6C_1.webp"
+    ],
+    "precio": null,
+    "destacado": false,
+    "portada": false,
+    "mostrar": false,
+    "categorias": [
+      "otros"
+    ]
+  },
+  {
+    "id": "DO-MEM-001",
+    "nombre": "Tarjeta microSD BIWIN 32 GB",
+    "detalle": "MicroSDXC A1 U3, 100 MB/s. Para grabar en la cámara.",
+    "fotos": [
+      "img/productos/BIWIN_MICROSD_32GB_1.webp",
+      "img/productos/BIWIN_MICROSD_32GB_2.webp"
+    ],
+    "precio": null,
+    "destacado": false,
+    "portada": false,
+    "mostrar": false,
+    "categorias": [
+      "otros"
+    ]
+  },
+  {
+    "id": "DO-AUR-005",
+    "nombre": "Auriculares gamer Redragon Cronus H211 RGB",
+    "detalle": "De vincha, con micrófono y luces RGB. Para PC, consola y celular.",
+    "fotos": [
+      "img/productos/REDRAGON_H211_1.webp",
+      "img/productos/REDRAGON_H211_2.webp",
+      "img/productos/REDRAGON_H211_3.webp",
+      "img/productos/REDRAGON_H211_4.webp",
+      "img/productos/REDRAGON_H211_5.webp"
+    ],
+    "precio": null,
+    "destacado": false,
+    "portada": false,
+    "mostrar": false,
+    "categorias": [
+      "auriculares"
+    ]
+  },
+  {
+    "id": "DO-JOY-001",
+    "nombre": "Joystick inalámbrico Redragon Harrow G808 Pro",
+    "detalle": "Inalámbrico, con vibración. Para PC y celular.",
+    "fotos": [
+      "img/productos/REDRAGON_G808_1.webp",
+      "img/productos/REDRAGON_G808_2.webp",
+      "img/productos/REDRAGON_G808_3.webp",
+      "img/productos/REDRAGON_G808_4.webp",
+      "img/productos/REDRAGON_G808_5.webp"
+    ],
+    "precio": null,
+    "destacado": false,
+    "portada": false,
+    "mostrar": false,
+    "categorias": [
+      "otros"
+    ]
   }
 ];
 
 const KITS = [
+  {
+    "id": "DO-KIT-004",
+    "nombre": "Kit Viajero",
+    "detalle": "Auriculares inalámbricos con cancelación de ruido + estuche con cables y adaptadores para el celular. Un regalo para el colaborador que va y viene.",
+    "fotos": [],
+    "precio": 58490,
+    "destacado": true,
+    "portada": true,
+    "etiqueta": "Regalo navideño",
+    "componentes": [
+      {
+        "id": "DO-AUR-004",
+        "cantidad": 1
+      },
+      {
+        "id": "DO-OTR-001",
+        "cantidad": 1
+      }
+    ]
+  },
+  {
+    "id": "DO-KIT-005",
+    "nombre": "Kit Mesa de luz",
+    "detalle": "Parlante Bluetooth con despertador, cargador inalámbrico y luz nocturna + estuche con cables para el celular.",
+    "fotos": [],
+    "precio": 77990,
+    "destacado": true,
+    "portada": true,
+    "etiqueta": "Regalo navideño",
+    "componentes": [
+      {
+        "id": "DO-PAR-004",
+        "cantidad": 1
+      },
+      {
+        "id": "DO-OTR-001",
+        "cantidad": 1
+      }
+    ]
+  },
+  {
+    "id": "DO-KIT-007",
+    "nombre": "Kit Gamer",
+    "detalle": "Joystick inalámbrico Redragon + auriculares gamer Redragon con luces RGB. Para jugar en la PC o el celular.",
+    "fotos": [],
+    "precio": 99990,
+    "destacado": true,
+    "portada": true,
+    "etiqueta": "Regalo navideño",
+    "componentes": [
+      {
+        "id": "DO-JOY-001",
+        "cantidad": 1
+      },
+      {
+        "id": "DO-AUR-005",
+        "cantidad": 1
+      }
+    ]
+  },
+  {
+    "id": "DO-KIT-006",
+    "nombre": "Kit Hogar",
+    "detalle": "Cámara Wi-Fi 360° para mirar la casa o la mascota desde el celular + tarjeta microSD de 32 GB para grabar.",
+    "fotos": [],
+    "precio": 79490,
+    "destacado": true,
+    "portada": true,
+    "componentes": [
+      {
+        "id": "DO-CAM-001",
+        "cantidad": 1
+      },
+      {
+        "id": "DO-MEM-001",
+        "cantidad": 1
+      }
+    ]
+  },
   {
     "id": "DO-KIT-001",
     "nombre": "Kit Oficina",

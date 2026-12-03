@@ -50,13 +50,17 @@ const ZONAS = [
   quitar(KITS, (k) => (k.componentes || []).some((c) => sinStock.has(c.id)));
 })();
 
+// Productos con "mostrar": false solo existen como parte de un kit: no tienen tarjeta propia ni filtro.
+const SOLO_EN_KITS = PRODUCTS.filter((p) => p.mostrar === false);
+for (let i = PRODUCTS.length - 1; i >= 0; i--) if (PRODUCTS[i].mostrar === false) PRODUCTS.splice(i, 1);
+
 // Nombre visible de cada filtro. Solo aparecen los filtros que tienen al menos un producto cargado.
 const NOMBRES_FILTRO = { teclado: "Teclados", mouse: "Mouses", auriculares: "Auriculares", webcam: "Webcams", parlante: "Parlantes", pendrive: "Pendrives", impresoras: "Impresoras", otros: "Otros" };
 const USOS = { todos: "Todos" };
 Object.keys(NOMBRES_FILTRO).forEach((k) => {
   if (PRODUCTS.some((p) => (p.categorias || []).includes(k))) USOS[k] = NOMBRES_FILTRO[k];
 });
-const CATALOGO = [...PRODUCTS, ...KITS]; // para buscar un ítem por su id
+const CATALOGO = [...PRODUCTS, ...SOLO_EN_KITS, ...KITS]; // para buscar un ítem por su id
 const PRODUCTOS_VISIBLES = 8; // cuántas tarjetas se muestran antes de necesitar "ver más"
 const KITS_VISIBLES = 4; // ídem para kits
 const BENTO_PRODUCTOS = 4; // productos en la portada: primero los marcados "Destacado"/"En portada", después se completa con el resto
@@ -184,7 +188,14 @@ function crearCard(item) {
   h3.textContent = item.nombre;
   const p = document.createElement("p");
   p.textContent = item.detalle;
-  card.append(crearMedia(item), h3, p);
+  card.append(crearMedia(item));
+  if (item.etiqueta) {
+    const tag = document.createElement("span");
+    tag.className = "mono etiqueta";
+    tag.textContent = item.etiqueta;
+    card.append(tag);
+  }
+  card.append(h3, p);
 
   if (item.componentes && item.componentes.length) {
     const ul = document.createElement("ul");
