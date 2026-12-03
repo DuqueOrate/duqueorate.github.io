@@ -53,6 +53,18 @@ const PRECIOS_ELIT = {
     "precio": 19490,
     "stock": true
   },
+  "DO-MON-001": {
+    "precio": 154490,
+    "stock": true
+  },
+  "DO-MON-002": {
+    "precio": 184490,
+    "stock": true
+  },
+  "DO-MON-003": {
+    "precio": 223490,
+    "stock": true
+  },
   "DO-MOU-002": {
     "precio": 36490,
     "stock": true
