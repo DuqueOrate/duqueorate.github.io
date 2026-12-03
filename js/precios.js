@@ -13,6 +13,18 @@ const PRECIOS_ELIT = {
     "precio": 65990,
     "stock": true
   },
+  "DO-AUR-004": {
+    "precio": 41990,
+    "stock": true
+  },
+  "DO-AUR-005": {
+    "precio": 37490,
+    "stock": true
+  },
+  "DO-CAM-001": {
+    "precio": 60490,
+    "stock": true
+  },
   "DO-COM-001": {
     "precio": 38490,
     "stock": true
@@ -33,6 +45,14 @@ const PRECIOS_ELIT = {
     "precio": 240000,
     "stock": false
   },
+  "DO-JOY-001": {
+    "precio": 63990,
+    "stock": true
+  },
+  "DO-MEM-001": {
+    "precio": 19490,
+    "stock": true
+  },
   "DO-MOU-002": {
     "precio": 36490,
     "stock": true
@@ -45,12 +65,20 @@ const PRECIOS_ELIT = {
     "precio": 35990,
     "stock": true
   },
+  "DO-OTR-001": {
+    "precio": 16990,
+    "stock": true
+  },
   "DO-PAR-002": {
     "precio": 19990,
     "stock": true
   },
   "DO-PAR-003": {
     "precio": 17990,
+    "stock": true
+  },
+  "DO-PAR-004": {
+    "precio": 60990,
     "stock": true
   },
   "DO-PEN-002": {
