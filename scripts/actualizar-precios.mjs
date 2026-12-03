@@ -51,12 +51,17 @@ async function consultarElit(idElit) {
     const mock = JSON.parse(await readFile(process.env.ELIT_MOCK_FILE, "utf8"));
     return mock[idElit] ?? null;
   }
+  const token = (process.env.ELIT_TOKEN || "").trim();
   const res = await fetch(`${API}?limit=1&id=${encodeURIComponent(idElit)}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ user_id: Number(process.env.ELIT_USER_ID), token: process.env.ELIT_TOKEN }),
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ user_id: Number(String(process.env.ELIT_USER_ID).trim()), token }),
   });
-  if (!res.ok) throw new Error(`Elit respondió ${res.status} para el producto ${idElit}`);
+  if (!res.ok) {
+    // Mostramos el motivo que da Elit (sin el token, por si lo repitiera)
+    let motivo = (await res.text().catch(() => "")).replaceAll(token, "***").replace(/\s+/g, " ").slice(0, 300);
+    throw new Error(`Elit respondió ${res.status} para el producto ${idElit}: ${motivo || "(sin detalle)"}`);
+  }
   const data = await res.json();
   const lista = Array.isArray(data) ? data : data.resultado || [];
   return lista.find((x) => String(x.id) === String(idElit)) || null;
@@ -76,7 +81,15 @@ async function main() {
     aviso("Faltan los secretos ELIT_USER_ID y ELIT_TOKEN: no se actualizó nada. Cargalos en Settings > Secrets and variables > Actions.");
     return;
   }
-  const config = leerConfig();
+  if (!process.env.ELIT_MOCK_FILE && !/^\d+$/.test(String(process.env.ELIT_USER_ID).trim())) {
+    throw new Error("El secreto ELIT_USER_ID tiene que ser solo el número de usuario de Elit (sin letras, espacios ni el nombre del secreto).");
+  }
+  let config;
+  try {
+    config = leerConfig();
+  } catch {
+    throw new Error("El secreto PRECIOS_CONFIG no es un JSON válido: tiene que empezar con { y terminar con }.");
+  }
   const mapa = Object.fromEntries(
     Object.entries(JSON.parse(await readFile("data/elit-productos.json", "utf8"))).filter(([k]) => !k.startsWith("_"))
   );
