@@ -43,10 +43,35 @@ const PRECIOS_ELIT = {
   },
   "DO-IMP-002": {
     "precio": 240000,
-    "stock": false
+    "stock": false,
+    "sinStockDesde": "2026-12-03"
   },
   "DO-JOY-001": {
     "precio": 63990,
+    "stock": true
+  },
+  "DO-KIT-001": {
+    "precio": 74990,
+    "stock": true
+  },
+  "DO-KIT-003": {
+    "precio": 37490,
+    "stock": true
+  },
+  "DO-KIT-004": {
+    "precio": 55990,
+    "stock": true
+  },
+  "DO-KIT-005": {
+    "precio": 73990,
+    "stock": true
+  },
+  "DO-KIT-006": {
+    "precio": 75490,
+    "stock": true
+  },
+  "DO-KIT-007": {
+    "precio": 95990,
     "stock": true
   },
   "DO-MEM-001": {
@@ -71,7 +96,8 @@ const PRECIOS_ELIT = {
   },
   "DO-MOU-003": {
     "precio": 16990,
-    "stock": false
+    "stock": false,
+    "sinStockDesde": "2026-12-03"
   },
   "DO-MOU-004": {
     "precio": 35990,
@@ -99,7 +125,8 @@ const PRECIOS_ELIT = {
   },
   "DO-PEN-003": {
     "precio": 24990,
-    "stock": false
+    "stock": false,
+    "sinStockDesde": "2026-12-03"
   },
   "DO-PEN-004": {
     "precio": 21490,
