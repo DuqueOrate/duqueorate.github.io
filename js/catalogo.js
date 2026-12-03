@@ -485,7 +485,9 @@ const KITS = [
     "id": "DO-KIT-004",
     "nombre": "Kit Viajero",
     "detalle": "Auriculares inalámbricos con cancelación de ruido + estuche con cables y adaptadores para el celular. Un regalo para el colaborador que va y viene.",
-    "fotos": [],
+    "fotos": [
+      "img/kits/DO-KIT-004.webp"
+    ],
     "precio": 58490,
     "destacado": true,
     "portada": true,
@@ -505,7 +507,9 @@ const KITS = [
     "id": "DO-KIT-005",
     "nombre": "Kit Mesa de luz",
     "detalle": "Parlante Bluetooth con despertador, cargador inalámbrico y luz nocturna + estuche con cables para el celular.",
-    "fotos": [],
+    "fotos": [
+      "img/kits/DO-KIT-005.webp"
+    ],
     "precio": 77990,
     "destacado": true,
     "portada": true,
@@ -525,7 +529,9 @@ const KITS = [
     "id": "DO-KIT-007",
     "nombre": "Kit Gamer",
     "detalle": "Joystick inalámbrico Redragon + auriculares gamer Redragon con luces RGB. Para jugar en la PC o el celular.",
-    "fotos": [],
+    "fotos": [
+      "img/kits/DO-KIT-007.webp"
+    ],
     "precio": 99990,
     "destacado": true,
     "portada": true,
@@ -545,7 +551,9 @@ const KITS = [
     "id": "DO-KIT-006",
     "nombre": "Kit Hogar",
     "detalle": "Cámara Wi-Fi 360° para mirar la casa o la mascota desde el celular + tarjeta microSD de 32 GB para grabar.",
-    "fotos": [],
+    "fotos": [
+      "img/kits/DO-KIT-006.webp"
+    ],
     "precio": 79490,
     "destacado": true,
     "portada": true,
@@ -564,7 +572,9 @@ const KITS = [
     "id": "DO-KIT-001",
     "nombre": "Kit Oficina",
     "detalle": "Combo teclado y mouse inalámbrico Logitech MK235 + webcam Teros 2K con micrófono. Listo para videollamadas.",
-    "fotos": [],
+    "fotos": [
+      "img/kits/DO-KIT-001.webp"
+    ],
     "precio": 74990,
     "destacado": true,
     "portada": true,
@@ -583,7 +593,9 @@ const KITS = [
     "id": "DO-KIT-003",
     "nombre": "Kit Escritorio",
     "detalle": "Combo teclado + mouse Logitech MK120 + mouse pad XL 70x30. Todo el escritorio listo.",
-    "fotos": [],
+    "fotos": [
+      "img/kits/DO-KIT-003.webp"
+    ],
     "precio": 35990,
     "destacado": true,
     "portada": true,

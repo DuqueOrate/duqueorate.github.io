@@ -27,8 +27,9 @@ jobs:
   actualizar:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      # Fijadas por versión exacta (SHA): una etiqueta se puede mover, un SHA no
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
       - name: Traer precios de Elit
@@ -53,7 +54,10 @@ jobs:
           } > "$RUNNER_TEMP/aviso.md"
           gh issue create --title "$titulo" --body-file "$RUNNER_TEMP/aviso.md" --assignee "${{ github.repository_owner }}" || gh issue create --title "$titulo" --body-file "$RUNNER_TEMP/aviso.md"
       - name: Bajar fotos nuevas de Elit
-        run: node scripts/bajar-fotos.mjs
+        continue-on-error: true # si fallan las fotos, los precios se publican igual
+        run: |
+          npm install --no-save --no-package-lock sharp@0.33.5
+          node scripts/bajar-fotos.mjs
       - name: Publicar si cambió algo
         run: |
           git add -A js/precios.js img/productos
