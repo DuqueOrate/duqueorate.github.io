@@ -95,13 +95,15 @@ const PRODUCTS = [
     ]
   },
   {
-    "id": "DO-WEB-001",
-    "nombre": "Webcam Raptor Vision 4K",
-    "detalle": "Imagen 4K con micrófono incorporado y tapa de privacidad. Para videollamadas y clases.",
+    "id": "DO-WEB-002",
+    "nombre": "Webcam Teros TE-9072 2K",
+    "detalle": "Resolución 2K con micrófono, trípode y tapa de privacidad. Para videollamadas, clases y home office.",
     "fotos": [
-      "img/productos/RAPTOR_VISION_4K_1.webp"
+      "img/productos/TEROS_TE9072_1.webp",
+      "img/productos/TEROS_TE9072_2.webp",
+      "img/productos/TEROS_TE9072_3.webp"
     ],
-    "precio": 40000,
+    "precio": 40490,
     "destacado": false,
     "portada": false,
     "categorias": [
@@ -316,7 +318,7 @@ const KITS = [
   {
     "id": "DO-KIT-001",
     "nombre": "Kit Oficina",
-    "detalle": "Combo teclado y mouse inalámbrico Logitech MK235 + webcam Raptor Vision 4K. Listo para videollamadas.",
+    "detalle": "Combo teclado y mouse inalámbrico Logitech MK235 + webcam Teros 2K con micrófono. Listo para videollamadas.",
     "fotos": [],
     "precio": 74990,
     "destacado": true,
@@ -327,7 +329,7 @@ const KITS = [
         "cantidad": 1
       },
       {
-        "id": "DO-WEB-001",
+        "id": "DO-WEB-002",
         "cantidad": 1
       }
     ]
