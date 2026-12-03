@@ -25,7 +25,7 @@ const CONFIG = {
   sinStockMax: 3, // como máximo, cuántos a la vez
   sinStockDias: 10, // pasados estos días sin stock, se ocultan del todo
   // Descuento de los kits si todavía no llegó el precio de la tarea diaria (el oficial está en data/kits.json)
-  descuentoKits: 0.05,
+  descuentoKits: 0.08,
   // Datos legales del pie. cuit vacío = no se muestra esa línea.
   cuit: "",
   factura: "Emitimos factura C",
