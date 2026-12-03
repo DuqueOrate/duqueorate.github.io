@@ -9,7 +9,7 @@ const PRODUCTS = [
       "img/productos/KIT_LOGITECH_1.webp",
       "img/productos/KIT_LOGITECH_2.webp"
     ],
-    "precio": 45000,
+    "precio": 38490,
     "destacado": true,
     "portada": true,
     "categorias": [
@@ -195,6 +195,118 @@ const PRODUCTS = [
     "destacado": false,
     "portada": false,
     "categorias": [
+      "mouse"
+    ]
+  },
+  {
+    "id": "DO-AUR-001",
+    "nombre": "Auriculares Logitech H390 USB",
+    "detalle": "Con micrófono que reduce el ruido y controles en el cable. Conexión USB, ideales para videollamadas y oficina.",
+    "fotos": [
+      "img/productos/LOGITECH_H390_1.webp",
+      "img/productos/LOGITECH_H390_2.webp",
+      "img/productos/LOGITECH_H390_3.webp"
+    ],
+    "precio": 64490,
+    "destacado": false,
+    "portada": false,
+    "categorias": [
+      "auriculares"
+    ]
+  },
+  {
+    "id": "DO-AUR-002",
+    "nombre": "Auriculares Logitech H111",
+    "detalle": "Con micrófono ajustable y conector de 3,5 mm. Para notebook, PC, tablet y celular.",
+    "fotos": [
+      "img/productos/LOGITECH_H111_1.webp",
+      "img/productos/LOGITECH_H111_2.webp",
+      "img/productos/LOGITECH_H111_3.webp"
+    ],
+    "precio": 27490,
+    "destacado": false,
+    "portada": false,
+    "categorias": [
+      "auriculares"
+    ]
+  },
+  {
+    "id": "DO-AUR-003",
+    "nombre": "Auriculares JBL Tune 530C",
+    "detalle": "Auriculares JBL con sonido JBL Pure Bass. Color negro.",
+    "fotos": [
+      "img/productos/JBL_TUNE530C_1.webp",
+      "img/productos/JBL_TUNE530C_2.webp",
+      "img/productos/JBL_TUNE530C_3.webp"
+    ],
+    "precio": 65990,
+    "destacado": false,
+    "portada": false,
+    "categorias": [
+      "auriculares"
+    ]
+  },
+  {
+    "id": "DO-PAR-003",
+    "nombre": "Parlantes USB Genius SP-Q160",
+    "detalle": "Compactos, alimentados por USB y con control de volumen. Para PC y notebook.",
+    "fotos": [
+      "img/productos/GENIUS_SPQ160_1.webp",
+      "img/productos/GENIUS_SPQ160_2.webp"
+    ],
+    "precio": 17990,
+    "destacado": false,
+    "portada": false,
+    "categorias": [
+      "parlante"
+    ]
+  },
+  {
+    "id": "DO-MOU-004",
+    "nombre": "Mouse gamer Logitech G203 Lightsync",
+    "detalle": "Con cable, 8.000 DPI, 6 botones programables e iluminación RGB. Para jugar y trabajar.",
+    "fotos": [
+      "img/productos/LOGITECH_G203_1.webp",
+      "img/productos/LOGITECH_G203_2.webp",
+      "img/productos/LOGITECH_G203_3.webp"
+    ],
+    "precio": 35990,
+    "destacado": false,
+    "portada": false,
+    "categorias": [
+      "mouse"
+    ]
+  },
+  {
+    "id": "DO-PEN-004",
+    "nombre": "Pendrive Kingston DataTraveler 70 64 GB USB-C",
+    "detalle": "USB-C 3.2 para celulares, tablets y notebooks nuevas. 64 GB, 5 años de garantía.",
+    "fotos": [
+      "img/productos/KINGSTON_DT70_64GB_1.webp",
+      "img/productos/KINGSTON_DT70_64GB_2.webp",
+      "img/productos/KINGSTON_DT70_64GB_3.webp"
+    ],
+    "precio": 21490,
+    "destacado": false,
+    "portada": false,
+    "categorias": [
+      "pendrive"
+    ]
+  },
+  {
+    "id": "DO-COM-003",
+    "nombre": "Combo teclado + mouse inalámbrico Logitech MK540",
+    "detalle": "Teclado completo y mouse M310 con un solo receptor USB. Pilas incluidas.",
+    "fotos": [
+      "img/productos/LOGITECH_MK540_1.webp",
+      "img/productos/LOGITECH_MK540_2.webp",
+      "img/productos/LOGITECH_MK540_3.webp"
+    ],
+    "precio": 80490,
+    "destacado": false,
+    "portada": false,
+    "categorias": [
+      "teclado",
       "mouse"
     ]
   }

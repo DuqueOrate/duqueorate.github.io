@@ -1,3 +1,36 @@
 // GENERADO AUTOMÁTICAMENTE con datos de Elit (scripts/actualizar-precios.mjs). No editar a mano.
 // Pisa el precio y la disponibilidad de catalogo.js para los productos que vienen de Elit.
-const PRECIOS_ELIT = {};
+const PRECIOS_ELIT = {
+  "DO-COM-002": {
+    "precio": 25490,
+    "stock": true
+  },
+  "DO-IMP-001": {
+    "precio": 235000,
+    "stock": true
+  },
+  "DO-IMP-002": {
+    "precio": 240000,
+    "stock": false
+  },
+  "DO-MOU-002": {
+    "precio": 36490,
+    "stock": true
+  },
+  "DO-MOU-003": {
+    "precio": 16990,
+    "stock": false
+  },
+  "DO-PAR-002": {
+    "precio": 19990,
+    "stock": true
+  },
+  "DO-PEN-002": {
+    "precio": 30490,
+    "stock": true
+  },
+  "DO-PEN-003": {
+    "precio": 24990,
+    "stock": false
+  }
+};
