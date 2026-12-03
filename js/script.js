@@ -28,7 +28,7 @@ const CONFIG = {
   descuentoKits: 0.08,
   // Datos legales del pie. cuit vacío = no se muestra esa línea.
   cuit: "",
-  factura: "Emitimos factura C",
+  factura: "Factura electrónica en todas las compras",
   // Data Fiscal de ARCA: pegá el link y la imagen del QR que te da ARCA. Vacío = no se muestra.
   dataFiscal: { link: "http://qr.afip.gob.ar/?qr=TDhpG-NNVMKEGHP-Psn9XA,,", imagen: "https://www.afip.gob.ar/images/f960/DATAWEB.jpg" },
 };
