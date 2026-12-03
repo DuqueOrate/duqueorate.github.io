@@ -64,5 +64,9 @@ const PRECIOS_ELIT = {
   "DO-PEN-004": {
     "precio": 21490,
     "stock": true
+  },
+  "DO-WEB-002": {
+    "precio": 40490,
+    "stock": true
   }
 };
