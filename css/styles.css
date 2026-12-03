@@ -319,3 +319,58 @@ body[data-modo="empresas"] [data-solo="casa"]{display:none !important}
   .cart-num{font-variant-numeric:tabular-nums}
   .brand .wordmark{font-size:1.08rem}
 }
+
+/* ===== Mejoras de la auditoría (diciembre 2026) ===== */
+/* Títulos de los casilleros de portada: son h2 (orden de títulos) pero se ven como antes */
+.tile-prod .tile-title{margin:0;font-size:1rem;line-height:1.3;letter-spacing:-.01em}
+.tile-prod.tile-wide .tile-title{font-size:1.15rem}
+/* Precio con ahorro de los kits */
+.price-box{display:flex;flex-direction:column;gap:1px;min-width:0}
+.price-antes{font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:#6b6252}
+.ahorro{align-self:flex-start;margin-top:3px;font-size:.78rem;font-weight:800;color:var(--verde-oscuro);background:#E4EFE9;border-radius:999px;padding:2px 9px;white-space:nowrap}
+/* Sin stock: botón para consultar por WhatsApp en lugar del "+" */
+.consultar-btn{flex:none;font-size:.82rem;font-weight:700;color:var(--verde);border:1px solid var(--verde);border-radius:999px;padding:8px 12px;text-decoration:none;line-height:1.2;text-align:center}
+.consultar-btn:hover{background:var(--verde);color:var(--hueso)}
+/* Puntitos de fotos: se ven chicos pero el área para tocar es de 24 px */
+.dots{gap:0;bottom:2px}
+.dots button{width:24px;height:24px;background:transparent;display:grid;place-items:center}
+.dots button::before{content:"";width:8px;height:8px;border-radius:50%;background:#cfc6b2}
+.dots button[aria-current="true"]{width:30px;background:transparent}
+.dots button[aria-current="true"]::before{width:18px;border-radius:4px;background:var(--verde)}
+/* Carrito abierto: el fondo no se mueve */
+html.sin-scroll,html.sin-scroll body{overflow:hidden}
+/* Pie: datos legales */
+.site-footer{grid-template-columns:repeat(4,auto)}
+.foot-legal{font-size:.85rem;color:rgba(242,235,221,.85)}
+.foot-legal #legal-cuit:not([hidden])::before{content:" · "}
+.foot-legal #data-fiscal{margin-top:6px}
+.foot-legal #data-fiscal img{display:block;width:60px;height:auto;background:#fff;border-radius:4px}
+@media (max-width:1080px){.site-footer{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){.site-footer{grid-template-columns:minmax(0,1fr)}}
+/* Portada plegable: el botón "Ver más" existe solo en celular */
+.hero-mas{display:none}
+@media (max-width:560px){
+  .promo{padding:6px 5vw;font-size:.76rem}
+  .site-header{padding-top:8px;padding-bottom:8px;gap:8px 10px}
+  .modo-btn{padding:6px 12px;font-size:.86rem}
+  .tile-hero{padding:22px 20px}
+  .tile-hero .eyebrow{margin-bottom:8px;font-size:.72rem}
+  .tile-hero h1{font-size:1.75rem;margin-bottom:14px}
+  .tile-hero .hero-p,.tile-hero .cats{display:none}
+  .tile-hero.abierto .hero-p{display:block;margin:14px 0 0;order:4}
+  .tile-hero.abierto .cats{display:flex;order:5}
+  .tile-hero .actions{margin-top:0}
+  .btn{padding:11px 18px}
+  .hero-mas{display:inline-block;align-self:flex-start;order:6;margin-top:12px;background:none;border:none;padding:4px 0;font:inherit;font-size:.9rem;font-weight:700;color:var(--menta);text-decoration:underline;cursor:pointer}
+  .bento{gap:12px;padding-bottom:32px}
+  .tile-hero h1{font-size:1.6rem}
+  /* Destacado de portada en horizontal: foto a la izquierda, nombre y precio a la derecha, todo en la primera pantalla */
+  .tile-prod.tile-wide{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);padding:14px 16px;gap:12px}
+  .tile-prod.tile-wide .media{height:120px}
+  .tile-prod.tile-wide .tile-title{font-size:1rem}
+  /* Botón de WhatsApp más chico para no tapar los "+" */
+  .wa-float{padding:12px;right:14px;bottom:14px}
+  .wa-float .wa-icon{width:24px;height:24px}
+  .card-foot{flex-wrap:wrap}
+  .consultar-btn{width:100%}
+}

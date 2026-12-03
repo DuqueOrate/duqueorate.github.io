@@ -38,6 +38,25 @@ export function redondear(valor, tramos) {
   return Math.ceil((valor + t.restar) / t.multiplo) * t.multiplo - t.restar;
 }
 
+// Igual que redondear, pero hacia abajo: los kits nunca ahorran menos que el descuento prometido.
+export function redondearAbajo(valor, tramos) {
+  const t = tramos.find((x) => x.hasta == null || valor < x.hasta) || tramos[tramos.length - 1];
+  return Math.floor((valor + t.restar) / t.multiplo) * t.multiplo - t.restar;
+}
+
+// Precio de un kit: suma de los precios de venta de sus componentes, menos el descuento.
+// Devuelve null si a algún componente le falta el precio.
+export function precioKit(kit, precioDe, descuento, tramos) {
+  let suelto = 0;
+  for (const c of kit.componentes || []) {
+    const pr = precioDe(c.id);
+    if (!(pr > 0)) return null;
+    suelto += pr * (c.cantidad || 1);
+  }
+  if (!suelto) return null;
+  return { suelto, precio: redondearAbajo(suelto * (1 - descuento), tramos) };
+}
+
 // Costo final en pesos, con IVA e impuestos internos (como monotributista el IVA no se recupera).
 // pvp_ars de Elit ya trae impuestos y el dólar del día; si en Elit quedó un markup cargado, se lo sacamos.
 export function costoFinal(p) {
@@ -68,14 +87,34 @@ async function consultarElit(idElit) {
   return lista.find((x) => String(x.id) === String(idElit)) || null;
 }
 
-async function leerJs(archivo, expresion) {
+// Lee el valor de "const NOMBRE = ..." de un archivo .js como datos (JSON), sin ejecutar el archivo.
+export function extraerConst(src, nombre) {
+  const inicio = src.indexOf(`const ${nombre} =`);
+  if (inicio < 0) return null;
+  let i = src.indexOf("=", inicio) + 1;
+  while (/\s/.test(src[i])) i++;
+  const abre = src[i], cierra = abre === "[" ? "]" : "}";
+  let prof = 0, enTexto = false;
+  for (let j = i; j < src.length; j++) {
+    const ch = src[j];
+    if (enTexto) { if (ch === "\\") j++; else if (ch === '"') enTexto = false; continue; }
+    if (ch === '"') enTexto = true;
+    else if (ch === abre) prof++;
+    else if (ch === cierra && --prof === 0) return JSON.parse(src.slice(i, j + 1));
+  }
+  return null;
+}
+
+async function leerConst(archivo, nombre) {
   try {
-    const src = await readFile(archivo, "utf8");
-    return new Function(`${src}; return ${expresion};`)();
+    return extraerConst(await readFile(archivo, "utf8"), nombre);
   } catch {
     return null;
   }
 }
+
+const DIAS_SIN_STOCK = 10; // pasado este tiempo sin stock, la web lo oculta del todo (ver js/script.js)
+const hoy = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10); // fecha de Argentina
 
 async function main() {
   if (!process.env.ELIT_MOCK_FILE && (!process.env.ELIT_USER_ID || !process.env.ELIT_TOKEN)) {
@@ -97,9 +136,12 @@ async function main() {
 
   // Precio publicado hoy: el de catalogo.js, pisado por el último precios.js
   const anteriores = {};
-  const cat = await leerJs("js/catalogo.js", "[...PRODUCTS, ...KITS]");
-  (cat || []).forEach((x) => { if (x.precio != null) anteriores[x.id] = x.precio; });
-  const previo = (await leerJs(SALIDA, "PRECIOS_ELIT")) || {};
+  const productos = (await leerConst("js/catalogo.js", "PRODUCTS")) || [];
+  const kits = (await leerConst("js/catalogo.js", "KITS")) || [];
+  [...productos, ...kits].forEach((x) => { if (x.precio != null) anteriores[x.id] = x.precio; });
+  const previo = (await leerConst(SALIDA, "PRECIOS_ELIT")) || {};
+  // Sin stock: se recuerda desde cuándo, para que la web lo muestre como "Consultar disponibilidad" unos días y después lo oculte
+  const sinStock = (id, extra = {}) => ({ precio: anteriores[id] ?? null, stock: false, sinStockDesde: previo[id]?.sinStockDesde || hoy(), ...extra });
   Object.entries(previo).forEach(([id, v]) => { if (v.precio != null) anteriores[id] = v.precio; });
 
   // Techo de precio por producto (precio de mercado más bajo). Es público: nunca supera el precio que se muestra.
@@ -107,6 +149,7 @@ async function main() {
   try { techos = JSON.parse(await readFile("data/precios-maximos.json", "utf8")); } catch {}
 
   const salida = {};
+  const costos = {}; // costo de Elit de hoy, solo en memoria: sirve para controlar que los kits no queden a pérdida
   const aPerdida = []; // productos que se ocultan hoy por quedar a pérdida (para avisar)
   let leidos = 0;
   for (const [idWeb, idElit] of Object.entries(mapa)) {
@@ -125,7 +168,7 @@ async function main() {
     const antes = anteriores[idWeb] ?? null;
     const costo = costoFinal(p);
     if (!(Number(p.stock_total) > 0) || !(costo > 0)) {
-      salida[idWeb] = { precio: antes, stock: false };
+      salida[idWeb] = sinStock(idWeb);
       log(`${idWeb}: sin stock en Elit, se oculta en la web.`);
       continue;
     }
@@ -139,16 +182,44 @@ async function main() {
     }
     // Si con el precio que queda (por el techo o el freno) Elit nos cobra más de lo que vendemos, se oculta.
     if (precio <= costo) {
-      salida[idWeb] = { precio: antes, stock: false };
+      salida[idWeb] = { precio: antes, stock: false, motivo: "perdida" };
       aviso(`${idWeb}: con $${precio} quedaría a pérdida (Elit subió el costo). Se oculta en la web hasta revisar el techo.`);
       if (previo[idWeb]?.stock !== false) aPerdida.push(idWeb);
       continue;
     }
+    costos[idWeb] = costo;
     salida[idWeb] = { precio, stock: true };
     log(`${idWeb}: $${antes ?? "-"} -> $${precio}`);
   }
 
   if (!leidos) throw new Error("No se pudo leer ningún producto de Elit. Revisá el token o si cambió la API.");
+
+  // Kits: suma de los precios de venta de sus componentes menos el descuento (data/kits.json o PRECIOS_CONFIG.descuento_kits).
+  // Si algún componente no tiene stock, el kit se oculta; si con el descuento queda debajo del costo, también, y se avisa.
+  let descuento = 0.05;
+  try { descuento = Number(JSON.parse(await readFile("data/kits.json", "utf8")).descuento) || descuento; } catch {}
+  if (config.descuento_kits != null) descuento = Number(config.descuento_kits);
+  const precioDe = (id) => salida[id]?.precio ?? anteriores[id] ?? null;
+  for (const kit of kits) {
+    const comps = kit.componentes || [];
+    if (comps.some((c) => salida[c.id]?.stock === false)) {
+      salida[kit.id] = { precio: anteriores[kit.id] ?? null, stock: false, motivo: "componente" };
+      log(`${kit.id}: algún componente sin stock, se oculta.`);
+      continue;
+    }
+    const calc = precioKit(kit, precioDe, descuento, config.redondeo);
+    if (!calc) { aviso(`${kit.id}: falta el precio de algún componente. Queda como estaba.`); continue; }
+    const conCosto = comps.every((c) => costos[c.id] > 0);
+    const costoKit = conCosto ? comps.reduce((a, c) => a + costos[c.id] * (c.cantidad || 1), 0) : null;
+    if (costoKit != null && calc.precio <= costoKit) {
+      salida[kit.id] = { precio: anteriores[kit.id] ?? null, stock: false, motivo: "perdida" };
+      aviso(`${kit.id}: con ${Math.round(descuento * 100)}% de descuento ($${calc.precio}) quedaría a pérdida. Se oculta.`);
+      if (previo[kit.id]?.stock !== false) aPerdida.push(kit.id);
+      continue;
+    }
+    salida[kit.id] = { precio: calc.precio, stock: true };
+    log(`${kit.id}: suelto $${calc.suelto} -> kit $${calc.precio}`);
+  }
 
   const ordenado = Object.fromEntries(Object.keys(salida).sort().map((k) => [k, salida[k]]));
   await writeFile(

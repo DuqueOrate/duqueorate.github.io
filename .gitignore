@@ -5,3 +5,4 @@
 _planilla/
 .env
 avisos-perdida.txt
+node_modules/

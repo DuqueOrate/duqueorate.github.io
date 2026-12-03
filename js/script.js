@@ -19,14 +19,26 @@ const CONFIG = {
     "¿Te ayudamos a elegir? Escribinos",
   ],
   maxPorItem: 99,
+  // Analítica (Google Analytics 4). Pegá acá el "ID de medición" (empieza con G-). Vacío = no se mide nada.
+  ga4: "",
+  // Productos sin stock: se muestran como "Consultar disponibilidad" hasta este límite; el resto se oculta
+  sinStockMax: 3, // como máximo, cuántos a la vez
+  sinStockDias: 10, // pasados estos días sin stock, se ocultan del todo
+  // Descuento de los kits si todavía no llegó el precio de la tarea diaria (el oficial está en data/kits.json)
+  descuentoKits: 0.05,
+  // Datos legales del pie. cuit vacío = no se muestra esa línea.
+  cuit: "",
+  factura: "Emitimos factura C",
+  // Data Fiscal de ARCA: pegá el link y la imagen del QR que te da ARCA. Vacío = no se muestra.
+  dataFiscal: { link: "", imagen: "" },
 };
 
 // Zonas de entrega. costo: número en pesos, 0 = gratis, null = "A coordinar".
 const ZONAS = [
-  { id: "retiro", nombre: "Retiro / punto de encuentro", costo: 0 },
-  { id: "caba", nombre: "CABA", costo: null },
-  { id: "gba", nombre: "Gran Buenos Aires", costo: null },
-  { id: "interior", nombre: "Resto del país (Andreani / OCA)", costo: null },
+  { id: "retiro", nombre: "Retiro en San Miguel", costo: 0 },
+  { id: "san-miguel", nombre: "Envío en San Miguel", costo: null },
+  { id: "malvinas", nombre: "Envío en Malvinas Argentinas", costo: null },
+  { id: "alrededores", nombre: "Envío a localidades cercanas", costo: null },
 ];
 
 // PRODUCTS y KITS ahora se cargan desde catalogo.js, que se genera con la planilla de productos.
@@ -34,20 +46,42 @@ const ZONAS = [
 
 // Precios y stock de Elit (js/precios.js, lo actualiza una tarea automática todos los días).
 // Pisa el precio de catalogo.js; si Elit no tiene stock, el producto se oculta, y también los kits que lo usan.
+// Sin stock: los más recientes (hasta CONFIG.sinStockMax y CONFIG.sinStockDias) quedan como "Consultar disponibilidad";
+// los demás, los que quedaron a pérdida y los kits con algún componente sin stock se ocultan.
+const redondearAbajo = (v) => (v < 100000 ? Math.floor((v + 10) / 500) * 500 - 10 : Math.floor(v / 5000) * 5000);
 (function aplicarPreciosElit() {
-  if (typeof PRECIOS_ELIT === "undefined") return;
+  const elit = typeof PRECIOS_ELIT === "undefined" ? {} : PRECIOS_ELIT;
   const sinStock = new Set();
+  const consultables = [];
+  const diasDesde = (f) => (f ? (Date.now() - new Date(f + "T12:00:00-03:00")) / 864e5 : Infinity);
   PRODUCTS.forEach((p) => {
-    const e = PRECIOS_ELIT[p.id];
+    const e = elit[p.id];
     if (!e) return;
-    if (e.stock === false) sinStock.add(p.id);
-    else if (e.precio != null) p.precio = e.precio;
+    if (e.precio != null) p.precio = e.precio;
+    if (e.stock === false) {
+      sinStock.add(p.id);
+      if (!e.motivo && p.mostrar !== false && diasDesde(e.sinStockDesde) <= CONFIG.sinStockDias) consultables.push([p, e.sinStockDesde]);
+    }
   });
+  consultables.sort((a, b) => (b[1] || "").localeCompare(a[1] || ""));
+  const mostrarSinStock = new Set(consultables.slice(0, CONFIG.sinStockMax).map(([p]) => p.id));
   const quitar = (lista, debeIrse) => {
     for (let i = lista.length - 1; i >= 0; i--) if (debeIrse(lista[i])) lista.splice(i, 1);
   };
-  quitar(PRODUCTS, (p) => sinStock.has(p.id));
-  quitar(KITS, (k) => (k.componentes || []).some((c) => sinStock.has(c.id)));
+  PRODUCTS.forEach((p) => { if (mostrarSinStock.has(p.id)) p.sinStock = true; });
+  quitar(PRODUCTS, (p) => sinStock.has(p.id) && !mostrarSinStock.has(p.id));
+  quitar(KITS, (k) => elit[k.id]?.stock === false || (k.componentes || []).some((c) => sinStock.has(c.id)));
+  // Kits: precio de la tarea diaria (suma de componentes menos el descuento); si todavía no está, se calcula acá igual.
+  const precioDe = (id) => (PRODUCTS.find((x) => x.id === id) || {}).precio;
+  KITS.forEach((k) => {
+    const comps = k.componentes || [];
+    const suelto = comps.reduce((a, c) => a + (precioDe(c.id) || NaN) * (c.cantidad || 1), 0);
+    if (!(suelto > 0)) return;
+    k.precio = elit[k.id]?.precio ?? redondearAbajo(suelto * (1 - CONFIG.descuentoKits));
+    if (suelto > k.precio) k.suelto = suelto;
+  });
+  // Los sin stock van al final de la grilla
+  PRODUCTS.sort((a, b) => (a.sinStock ? 1 : 0) - (b.sinStock ? 1 : 0));
 })();
 
 // Productos con "mostrar": false solo existen como parte de un kit: no tienen tarjeta propia ni filtro.
@@ -71,20 +105,35 @@ let kitsExpandido = false;
 let carrito = {}; // formato: { "id-del-producto": cantidad }. Se carga en DOMContentLoaded
 
 const $ = (sel) => document.querySelector(sel);
+// Analítica: no hace nada si CONFIG.ga4 está vacío
+function evento(nombre, datos = {}) {
+  try { if (window.gtag) window.gtag("event", nombre, datos); } catch (err) { /* sin analítica */ }
+}
+function iniciarAnalitica() {
+  if (!/^G-[A-Z0-9]+$/.test(CONFIG.ga4)) return;
+  const s = document.createElement("script");
+  s.async = true;
+  s.src = `https://www.googletagmanager.com/gtag/js?id=${CONFIG.ga4}`;
+  document.head.append(s);
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag("js", new Date());
+  window.gtag("config", CONFIG.ga4);
+}
 const waLink = (texto) => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(texto)}`;
 const formatoPrecio = (p) => (p == null ? "Consultar precio" : `$${p.toLocaleString("es-AR")}`);
 // Precio que se muestra en tarjetas: en modo Empresas aclara que es por unidad
 const precioVisible = (item) => formatoPrecio(item.precio) + (modo === "empresas" && item.precio != null ? " c/u" : "");
 const buscar = (id) => CATALOGO.find((x) => x.id === id);
 const zonaActual = () => ZONAS.find((z) => z.id === $("#cart-zona").value) || ZONAS[0];
-const textoCosto = (z) => (z.costo == null ? "A coordinar" : z.costo === 0 ? "Sin costo" : formatoPrecio(z.costo));
+const textoCosto = (z) => (z.costo == null ? "A coordinar por WhatsApp" : z.costo === 0 ? "Sin costo" : formatoPrecio(z.costo));
 
 // ---------- Carrito: datos ----------
 function cargarCarrito() {
   try {
     const guardado = JSON.parse(localStorage.getItem(CONFIG.claveCarrito)) || {};
     // descarta ids que ya no existen en el catálogo
-    return Object.fromEntries(Object.entries(guardado).filter(([id, q]) => buscar(id) && q > 0));
+    return Object.fromEntries(Object.entries(guardado).filter(([id, q]) => buscar(id) && !buscar(id).sinStock && q > 0));
   } catch (err) {
     console.warn("No se pudo leer el carrito guardado:", err);
     return {}; // si el navegador bloquea el almacenamiento, arranca vacío
@@ -154,7 +203,7 @@ function crearMedia(item) {
     return media;
   }
   const img = document.createElement("img");
-  img.src = fotos[0]; img.alt = item.nombre; img.loading = "lazy";
+  img.src = fotos[0]; img.alt = item.nombre; img.loading = "lazy"; img.width = 600; img.height = 600;
   media.append(img);
   if (fotos.length > 1) {
     const dots = document.createElement("div");
@@ -189,10 +238,10 @@ function crearCard(item) {
   const p = document.createElement("p");
   p.textContent = item.detalle;
   card.append(crearMedia(item));
-  if (item.etiqueta) {
+  if (item.etiqueta || item.sinStock) {
     const tag = document.createElement("span");
     tag.className = "mono etiqueta";
-    tag.textContent = item.etiqueta;
+    tag.textContent = item.sinStock ? "Sin stock" : item.etiqueta;
     card.append(tag);
   }
   card.append(h3, p);
@@ -221,6 +270,7 @@ function crearBotonMas(item) {
   btn.setAttribute("aria-label", `Agregar ${item.nombre} al carrito`);
   btn.addEventListener("click", () => {
     cambiarCantidad(item.id, 1);
+    evento("add_to_cart", { currency: "ARS", value: item.precio || 0, items: [{ item_id: item.id, item_name: item.nombre, price: item.precio || 0, quantity: 1 }] });
     btn.textContent = "✓";
     btn.classList.add("ok");
     setTimeout(() => { btn.textContent = "+"; btn.classList.remove("ok"); }, 1000);
@@ -228,14 +278,42 @@ function crearBotonMas(item) {
   return btn;
 }
 
-// Fila de abajo de cada tarjeta: precio a la izquierda, "+" a la derecha
+// Sin stock: en lugar del "+", un botón que pregunta por WhatsApp cuándo vuelve
+function crearBotonConsultar(item) {
+  const a = document.createElement("a");
+  a.className = "consultar-btn";
+  a.href = waLink(`¡Hola! Vi en la web el ${item.nombre}, que figura sin stock. ¿Saben cuándo vuelve a estar disponible?`);
+  a.target = "_blank";
+  a.rel = "noopener";
+  a.textContent = "Consultar disponibilidad";
+  a.addEventListener("click", () => evento("consultar_sin_stock", { item_id: item.id }));
+  return a;
+}
+
+// Fila de abajo de cada tarjeta: precio a la izquierda, "+" a la derecha. Los kits muestran cuánto se ahorra.
 function crearPie(item, clase) {
   const pie = document.createElement("div");
   pie.className = clase;
-  const pr = document.createElement("p");
-  pr.className = "price";
-  pr.textContent = precioVisible(item);
-  pie.append(pr, crearBotonMas(item));
+  const pr = document.createElement("div");
+  pr.className = "price-box";
+  if (item.suelto && !item.sinStock) {
+    const antes = document.createElement("s");
+    antes.className = "price-antes";
+    antes.textContent = formatoPrecio(item.suelto);
+    antes.setAttribute("aria-label", `Precio por separado ${formatoPrecio(item.suelto)}`);
+    pr.append(antes);
+  }
+  const precio = document.createElement("p");
+  precio.className = "price";
+  precio.textContent = item.sinStock ? "" : precioVisible(item);
+  pr.append(precio);
+  if (item.suelto && !item.sinStock) {
+    const ahorro = document.createElement("span");
+    ahorro.className = "ahorro";
+    ahorro.textContent = `Ahorrás ${formatoPrecio(item.suelto - item.precio)}`;
+    pr.append(ahorro);
+  }
+  pie.append(pr, item.sinStock ? crearBotonConsultar(item) : crearBotonMas(item));
   return pie;
 }
 
@@ -362,9 +440,14 @@ function renderCarrito() {
   $("#cart-count").textContent = totalUnidades();
   const total = calcularTotal();
   const z = zonaActual();
-  $("#cart-envio").textContent = vacio ? "" : `Envío (${z.nombre}): ${textoCosto(z)}`;
-  const totalFinal = total == null || z.costo == null ? null : total + z.costo;
-  $("#cart-total").textContent = vacio ? "" : totalFinal == null ? "Total: a confirmar por WhatsApp" : `Total: ${formatoPrecio(totalFinal)}`;
+  $("#cart-envio").textContent = vacio ? "" : `${z.nombre}: ${textoCosto(z)}`;
+  let textoTotal = "";
+  if (!vacio) {
+    if (total == null) textoTotal = "Total: a confirmar por WhatsApp";
+    else if (z.costo == null) textoTotal = `Productos: ${formatoPrecio(total)} + envío`;
+    else textoTotal = `Total: ${formatoPrecio(total + z.costo)}`;
+  }
+  $("#cart-total").textContent = textoTotal;
 }
 
 // ---------- Zonas de entrega ----------
@@ -391,15 +474,36 @@ function renderZonas() {
 function abrirCarrito() {
   $("#cart").hidden = false;
   $("#overlay").hidden = false;
+  document.documentElement.classList.add("sin-scroll"); // el fondo no se mueve mientras el carrito está abierto
   $("#cart-btn").setAttribute("aria-expanded", "true");
   $("#cart-close").focus();
+  evento("view_cart");
 }
 
 function cerrarCarrito() {
   $("#cart").hidden = true;
   $("#overlay").hidden = true;
+  document.documentElement.classList.remove("sin-scroll");
   $("#cart-btn").setAttribute("aria-expanded", "false");
   $("#cart-btn").focus();
+}
+
+// Con el carrito abierto, Tab y Shift+Tab dan la vuelta adentro del carrito
+function atraparFoco(e) {
+  if (e.key !== "Tab" || $("#cart").hidden) return;
+  const foco = [...$("#cart").querySelectorAll("button, input, select, textarea, a[href]")].filter((el) => !el.disabled && el.offsetParent);
+  if (!foco.length) return;
+  const primero = foco[0], ultimo = foco[foco.length - 1];
+  if (e.shiftKey && document.activeElement === primero) { e.preventDefault(); ultimo.focus(); }
+  else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primero.focus(); }
+}
+
+// Código corto para encontrar el pedido rápido en WhatsApp (ej. DO-4K7P)
+function codigoPedido() {
+  const letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let c = "";
+  for (let i = 0; i < 4; i++) c += letras[Math.floor(Math.random() * letras.length)];
+  return `DO-${c}`;
 }
 
 function armarMensaje() {
@@ -412,9 +516,9 @@ function armarMensaje() {
   });
   const total = calcularTotal();
   return [
-    `Hola, soy ${nombre}. Quiero hacer este pedido:`,
+    `Hola, soy ${nombre}. Quiero hacer este pedido (${codigoPedido()}):`,
     ...lineas,
-    `Entrega: ${zonaActual().nombre} (envío: ${textoCosto(zonaActual())}).`,
+    `Entrega: ${zonaActual().nombre} (${zonaActual().costo == null ? "costo a coordinar" : textoCosto(zonaActual()).toLowerCase()}).`,
     `Medio de pago: ${$("#cart-pago").value}.`,
     total == null ? "Total: a confirmar." : `Total de productos: ${formatoPrecio(total)}.`,
     nota ? `Notas: ${nota}` : "",
@@ -433,6 +537,7 @@ function enviarPedido() {
     return;
   }
   error.textContent = "";
+  evento("begin_checkout", { currency: "ARS", value: calcularTotal() || 0, items: Object.entries(carrito).map(([id, q]) => ({ item_id: id, item_name: buscar(id).nombre, quantity: q })) });
   window.open(waLink(armarMensaje()), "_blank", "noopener");
 }
 
@@ -448,6 +553,7 @@ function iniciarCarrito() {
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !$("#cart").hidden) cerrarCarrito();
+    atraparFoco(e);
   });
   renderCarrito();
 }
@@ -481,6 +587,7 @@ function iniciarFormulario() {
     const empresa = form.empresa.value.trim();
     const quien = empresa ? `${nombre}, de ${empresa}` : nombre;
     const texto = `Hola, soy ${quien}. Es para: ${form.uso.value}. ${mensaje}`;
+    evento("contacto_whatsapp", { origen: "formulario" });
     window.open(waLink(texto), "_blank", "noopener");
   });
 }
@@ -490,6 +597,7 @@ function iniciarWhatsappFloat() {
   const btn = $("#wa-float");
   if (!btn) return;
   btn.addEventListener("click", () => {
+    evento("contacto_whatsapp", { origen: "boton_flotante" });
     window.open(waLink(CONFIG.mensajesWhatsapp[modo]), "_blank", "noopener");
   });
 }
@@ -520,7 +628,7 @@ function iniciarTituloPestana() {
 
 // ---------- Portada bento: productos destacados en los casilleros ----------
 function elegirDestacados() {
-  const conFoto = PRODUCTS.filter((x) => fotosDe(x).length);
+  const conFoto = PRODUCTS.filter((x) => fotosDe(x).length && !x.sinStock);
   const marcados = conFoto.filter((x) => x.destacado || x.portada).sort((a, b) => (b.destacado ? 1 : 0) - (a.destacado ? 1 : 0));
   const resto = conFoto.filter((x) => !marcados.includes(x));
   return [...marcados, ...resto].slice(0, BENTO_PRODUCTOS);
@@ -533,7 +641,8 @@ function renderBento() {
     tile.replaceChildren();
     tile.hidden = !item;
     if (!item) return;
-    const titulo = document.createElement("h3");
+    const titulo = document.createElement("h2"); // h2: la portada va justo después del h1
+    titulo.className = "tile-title";
     titulo.textContent = item.nombre;
     if (tile.classList.contains("tile-wide")) {
       const info = document.createElement("div");
@@ -563,6 +672,12 @@ function renderBento() {
     pr.className = "price";
     pr.textContent = precioVisible(k);
     info.append(nombre, detalle, pr);
+    if (k.suelto) {
+      const ahorro = document.createElement("span");
+      ahorro.className = "ahorro";
+      ahorro.textContent = `Ahorrás ${formatoPrecio(k.suelto - k.precio)}`;
+      info.append(ahorro);
+    }
     li.append(info, crearBotonMas(k));
     lista.append(li);
   });
@@ -614,11 +729,72 @@ function iniciarCotizador() {
     error.textContent = "";
     const empresa = $("#cot-empresa").value.trim();
     const texto = `Hola${empresa ? `, les escribo de ${empresa}` : ""}. Quiero cotizar ${puestos} con: ${necesidades.join(", ")}.`;
+    evento("pedido_cotizacion", { puestos });
     window.open(waLink(texto), "_blank", "noopener");
   });
 }
 
+// ---------- Portada en celular: el texto largo y las categorías se pliegan en "Ver más" ----------
+function iniciarHeroPlegable() {
+  const hero = $(".tile-hero");
+  const btn = $("#hero-mas");
+  if (!hero || !btn) return;
+  btn.addEventListener("click", () => {
+    const abierto = hero.classList.toggle("abierto");
+    btn.setAttribute("aria-expanded", abierto);
+    btn.textContent = abierto ? "Ver menos" : "Ver más";
+  });
+}
+
+// ---------- Pie: CUIT, factura y Data Fiscal (se completan en CONFIG) ----------
+function iniciarLegal() {
+  const cuit = $("#legal-cuit");
+  if (cuit) { cuit.hidden = !CONFIG.cuit; cuit.textContent = CONFIG.cuit ? `CUIT ${CONFIG.cuit}` : ""; }
+  const fac = $("#legal-factura");
+  if (fac) fac.textContent = CONFIG.factura;
+  const df = $("#data-fiscal");
+  if (df && CONFIG.dataFiscal.link && CONFIG.dataFiscal.imagen) {
+    const a = document.createElement("a");
+    a.href = CONFIG.dataFiscal.link; a.target = "_F960AFIPInfo"; a.rel = "noopener";
+    const img = document.createElement("img");
+    img.src = CONFIG.dataFiscal.imagen; img.alt = "Data Fiscal"; img.width = 60; img.height = 82;
+    a.append(img); df.append(a); df.hidden = false;
+  }
+  const arr = $("#arrepentimiento");
+  if (arr) {
+    arr.href = waLink("Hola, quiero arrepentirme de una compra (botón de arrepentimiento). Mi nombre es: ... Código de pedido o fecha de compra: ...");
+    arr.addEventListener("click", () => evento("boton_arrepentimiento"));
+  }
+}
+
+// ---------- Datos para Google: productos con precio y disponibilidad ----------
+function publicarDatosProductos() {
+  const base = "https://duqueorate.github.io/";
+  const lista = [...PRODUCTS, ...KITS].filter((x) => x.precio != null).map((x, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    item: {
+      "@type": "Product",
+      name: x.nombre,
+      description: x.detalle,
+      image: fotosDe(x)[0] ? base + fotosDe(x)[0] : undefined,
+      offers: {
+        "@type": "Offer",
+        price: x.precio,
+        priceCurrency: "ARS",
+        availability: x.sinStock ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+        url: base + "#productos",
+      },
+    },
+  }));
+  const s = document.createElement("script");
+  s.type = "application/ld+json";
+  s.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "ItemList", itemListElement: lista });
+  document.head.append(s);
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  iniciarAnalitica();
   carrito = cargarCarrito();
   const promo = $("#promo");
   CONFIG.promo.forEach((frase) => {
@@ -640,4 +816,8 @@ document.addEventListener("DOMContentLoaded", () => {
   iniciarCotizador();
   iniciarCatsHero();
   iniciarVerMas();
+  iniciarHeroPlegable();
+  $("#tile-wa").addEventListener("click", () => evento("contacto_whatsapp", { origen: "portada" }));
+  iniciarLegal();
+  publicarDatosProductos();
 });
