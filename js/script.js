@@ -55,7 +55,7 @@ const SOLO_EN_KITS = PRODUCTS.filter((p) => p.mostrar === false);
 for (let i = PRODUCTS.length - 1; i >= 0; i--) if (PRODUCTS[i].mostrar === false) PRODUCTS.splice(i, 1);
 
 // Nombre visible de cada filtro. Solo aparecen los filtros que tienen al menos un producto cargado.
-const NOMBRES_FILTRO = { teclado: "Teclados", mouse: "Mouses", auriculares: "Auriculares", webcam: "Webcams", parlante: "Parlantes", pendrive: "Pendrives", impresoras: "Impresoras", otros: "Otros" };
+const NOMBRES_FILTRO = { teclado: "Teclados", mouse: "Mouses", auriculares: "Auriculares", webcam: "Webcams", monitor: "Monitores", parlante: "Parlantes", pendrive: "Pendrives", impresoras: "Impresoras", otros: "Otros" };
 const USOS = { todos: "Todos" };
 Object.keys(NOMBRES_FILTRO).forEach((k) => {
   if (PRODUCTS.some((p) => (p.categorias || []).includes(k))) USOS[k] = NOMBRES_FILTRO[k];

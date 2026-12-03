@@ -7,7 +7,8 @@ Todos los días a las 8:00 (hora argentina) una tarea de GitHub consulta a Elit 
 2. **Precio:** costo × (1 + markup del producto). Si el producto no tiene markup propio, usa `markup_default`.
 3. **Colchón dólar (opcional):** % extra solo para productos que Elit lista en dólares.
 4. **Redondeo:** hasta $100.000 termina en 490/990 (ej. 23.990); arriba de eso, al múltiplo de $5.000.
-5. **Freno de seguridad:** si un precio se mueve más de 35% de un día al otro, no se publica y queda un aviso en la tarea. Si está bien, se corre a mano con "forzar".
+5. **Nunca a pérdida:** si con el techo de `data/precios-maximos.json` el precio queda igual o por debajo del costo (por ejemplo, terminó una oferta de Elit), el producto se oculta y la tarea abre un aviso (issue) en GitHub. Vuelve a mostrarse solo cuando el costo baje o se suba el techo.
+6. **Freno de seguridad:** si un precio se mueve más de 35% de un día al otro, no se publica y queda un aviso en la tarea. Si está bien, se corre a mano con "forzar".
 
 ## Secretos (Settings → Secrets and variables → Actions)
 | Secreto | Qué va |
