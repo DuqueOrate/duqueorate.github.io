@@ -183,14 +183,17 @@ function fotosDe(item) {
   return (item.componentes || []).map((c) => (buscar(c.id) || {}).fotos?.[0]).filter(Boolean);
 }
 
-function crearMedia(item) {
+// Foto del producto. Si tiene varias: se cambian tocando la foto, deslizando (celular) o con los puntitos.
+// conInfo agrega el botón "Info" que abre la ficha.
+function crearMedia(item, conInfo = false) {
   const media = document.createElement("div");
   media.className = "media";
   const fotos = fotosDe(item);
   const esCollage = !(item.fotos && item.fotos.length) && fotos.length > 1;
+  if (conInfo) media.append(crearBotonInfo(item));
   if (!fotos.length) {
     media.classList.add("sin-foto");
-    media.textContent = "Foto próximamente";
+    media.append("Foto próximamente");
     return media;
   }
   if (esCollage) {
@@ -206,6 +209,7 @@ function crearMedia(item) {
   img.src = fotos[0]; img.alt = item.nombre; img.loading = "lazy"; img.width = 600; img.height = 600;
   media.append(img);
   if (fotos.length > 1) {
+    media.classList.add("varias");
     const dots = document.createElement("div");
     dots.className = "dots";
     let actual = 0;
@@ -223,8 +227,34 @@ function crearMedia(item) {
       dots.append(d);
     });
     media.append(dots);
+    // Tocar la foto pasa a la siguiente; deslizar a los costados avanza o retrocede
+    let x0 = null, y0 = 0, deslizo = false;
+    media.addEventListener("pointerdown", (e) => { x0 = e.clientX; y0 = e.clientY; deslizo = false; });
+    media.addEventListener("pointerup", (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0, dy = e.clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy)) { deslizo = true; ir(actual + (dx < 0 ? 1 : -1)); }
+    });
+    media.addEventListener("pointercancel", () => { x0 = null; });
+    media.addEventListener("click", (e) => {
+      if (e.target.closest(".dots, .info-btn")) return;
+      if (deslizo) { deslizo = false; return; }
+      ir(actual + 1);
+    });
   }
   return media;
+}
+
+// Botón "Info" sobre la foto: abre la ficha del producto
+function crearBotonInfo(item) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "info-btn";
+  b.textContent = "Info";
+  b.setAttribute("aria-label", `Ver ficha de ${item.nombre}`);
+  b.addEventListener("click", (e) => { e.stopPropagation(); abrirFicha(item); });
+  return b;
 }
 
 // Link que abre la ficha del producto (con dirección propia: #p-nombre-del-producto)
@@ -245,10 +275,7 @@ function crearCard(item) {
   h3.append(linkFicha(item));
   const p = document.createElement("p");
   p.textContent = item.detalle;
-  const media = crearMedia(item);
-  media.addEventListener("click", (e) => { if (!e.target.closest(".dots")) abrirFicha(item); });
-  media.classList.add("abre-ficha");
-  card.append(media);
+  card.append(crearMedia(item, true));
   if (item.etiqueta || item.sinStock) {
     const tag = document.createElement("span");
     tag.className = "mono etiqueta";
@@ -662,9 +689,9 @@ function renderBento() {
       etiqueta.className = "mono";
       etiqueta.textContent = item.destacado ? "Destacado" : "Recomendado";
       info.append(etiqueta, titulo, crearPie(item, "tile-foot"));
-      tile.append(crearMedia(item), info);
+      tile.append(crearMedia(item, true), info);
     } else {
-      tile.append(crearMedia(item), titulo, crearPie(item, "tile-foot"));
+      tile.append(crearMedia(item, true), titulo, crearPie(item, "tile-foot"));
     }
   });
 
