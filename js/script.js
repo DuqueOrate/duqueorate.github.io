@@ -32,6 +32,24 @@ const ZONAS = [
 // PRODUCTS y KITS ahora se cargan desde catalogo.js, que se genera con la planilla de productos.
 // ================================================================
 
+// Precios y stock de Elit (js/precios.js, lo actualiza una tarea automática todos los días).
+// Pisa el precio de catalogo.js; si Elit no tiene stock, el producto se oculta, y también los kits que lo usan.
+(function aplicarPreciosElit() {
+  if (typeof PRECIOS_ELIT === "undefined") return;
+  const sinStock = new Set();
+  PRODUCTS.forEach((p) => {
+    const e = PRECIOS_ELIT[p.id];
+    if (!e) return;
+    if (e.stock === false) sinStock.add(p.id);
+    else if (e.precio != null) p.precio = e.precio;
+  });
+  const quitar = (lista, debeIrse) => {
+    for (let i = lista.length - 1; i >= 0; i--) if (debeIrse(lista[i])) lista.splice(i, 1);
+  };
+  quitar(PRODUCTS, (p) => sinStock.has(p.id));
+  quitar(KITS, (k) => (k.componentes || []).some((c) => sinStock.has(c.id)));
+})();
+
 // Nombre visible de cada filtro. Solo aparecen los filtros que tienen al menos un producto cargado.
 const NOMBRES_FILTRO = { teclado: "Teclados", mouse: "Mouses", auriculares: "Auriculares", webcam: "Webcams", parlante: "Parlantes", pendrive: "Pendrives", impresoras: "Impresoras", otros: "Otros" };
 const USOS = { todos: "Todos" };

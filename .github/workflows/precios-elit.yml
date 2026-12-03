@@ -1,0 +1,46 @@
+name: Precios Elit
+
+on:
+  schedule:
+    - cron: "0 11 * * *" # todos los días a las 8:00 de Argentina (GitHub puede demorarla unos minutos)
+  workflow_dispatch:
+    inputs:
+      forzar:
+        description: "Publicar aunque algún precio cambie más de 35%"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: precios-elit
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Traer precios de Elit
+        env:
+          ELIT_USER_ID: ${{ secrets.ELIT_USER_ID }}
+          ELIT_TOKEN: ${{ secrets.ELIT_TOKEN }}
+          PRECIOS_CONFIG: ${{ secrets.PRECIOS_CONFIG }}
+          FORZAR: ${{ inputs.forzar }}
+        run: node scripts/actualizar-precios.mjs
+      - name: Publicar si cambió algo
+        run: |
+          if git diff --quiet -- js/precios.js; then
+            echo "Sin cambios de precio."
+            exit 0
+          fi
+          sello=$(date -u +%Y%m%d%H%M)
+          sed -i -E "s#js/precios\.js\?v=[0-9]+#js/precios.js?v=${sello}#" index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/precios.js index.html
+          git commit -m "Precios: actualización automática desde Elit"
+          git push
