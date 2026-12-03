@@ -895,6 +895,8 @@ function publicarDatosProductos() {
         "@type": "Offer",
         price: x.precio,
         priceCurrency: "ARS",
+        itemCondition: "https://schema.org/NewCondition",
+        seller: { "@type": "Organization", name: "Duque Orate Tech" },
         availability: x.sinStock ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
         url: `${base}p/${slug(x.nombre)}.html`,
       },
