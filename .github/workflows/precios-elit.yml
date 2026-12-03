@@ -3,6 +3,12 @@ name: Precios Elit
 on:
   schedule:
     - cron: "0 11 * * *" # todos los días a las 8:00 de Argentina (GitHub puede demorarla unos minutos)
+  push:
+    branches: [main]
+    paths:
+      - "data/**"
+      - "scripts/**"
+      - ".github/workflows/precios-elit.yml"
   workflow_dispatch:
     inputs:
       forzar:

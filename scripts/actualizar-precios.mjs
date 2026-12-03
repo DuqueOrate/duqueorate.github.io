@@ -101,6 +101,10 @@ async function main() {
   const previo = (await leerJs(SALIDA, "PRECIOS_ELIT")) || {};
   Object.entries(previo).forEach(([id, v]) => { if (v.precio != null) anteriores[id] = v.precio; });
 
+  // Techo de precio por producto (precio de mercado más bajo). Es público: nunca supera el precio que se muestra.
+  let techos = {};
+  try { techos = JSON.parse(await readFile("data/precios-maximos.json", "utf8")); } catch {}
+
   const salida = {};
   let leidos = 0;
   for (const [idWeb, idElit] of Object.entries(mapa)) {
@@ -126,6 +130,7 @@ async function main() {
     const markup = config.markup[idWeb] ?? config.markup_default;
     const colchon = Number(p.moneda) === 2 ? Number(config.colchon_dolar || 0) : 0;
     let precio = redondear(costo * (1 + markup) * (1 + colchon), config.redondeo);
+    if (Number(techos[idWeb]) > 0 && precio > Number(techos[idWeb])) precio = Number(techos[idWeb]);
     if (antes && Math.abs(precio - antes) / antes > MAX_CAMBIO && process.env.FORZAR !== "true") {
       aviso(`${idWeb}: pasaría de $${antes} a $${precio} (más de ${MAX_CAMBIO * 100}%). Queda $${antes}. Si está bien, corré la tarea a mano con "forzar".`);
       precio = antes;
