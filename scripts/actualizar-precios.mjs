@@ -10,6 +10,7 @@ import { pathToFileURL } from "node:url";
 
 const API = process.env.ELIT_API_URL || "https://clientes.elit.com.ar/v1/api/productos";
 const SALIDA = "js/precios.js";
+const AVISOS = process.env.AVISOS_FILE || "avisos-perdida.txt"; // no se publica: lo usa la tarea para abrir un aviso
 const MAX_CAMBIO = 0.35; // si un precio se mueve más que esto de una vez, no se publica y se avisa
 
 const log = (...a) => console.log(...a);
@@ -106,6 +107,7 @@ async function main() {
   try { techos = JSON.parse(await readFile("data/precios-maximos.json", "utf8")); } catch {}
 
   const salida = {};
+  const aPerdida = []; // productos que se ocultan hoy por quedar a pérdida (para avisar)
   let leidos = 0;
   for (const [idWeb, idElit] of Object.entries(mapa)) {
     let p;
@@ -135,6 +137,13 @@ async function main() {
       aviso(`${idWeb}: pasaría de $${antes} a $${precio} (más de ${MAX_CAMBIO * 100}%). Queda $${antes}. Si está bien, corré la tarea a mano con "forzar".`);
       precio = antes;
     }
+    // Si con el precio que queda (por el techo o el freno) Elit nos cobra más de lo que vendemos, se oculta.
+    if (precio <= costo) {
+      salida[idWeb] = { precio: antes, stock: false };
+      aviso(`${idWeb}: con $${precio} quedaría a pérdida (Elit subió el costo). Se oculta en la web hasta revisar el techo.`);
+      if (previo[idWeb]?.stock !== false) aPerdida.push(idWeb);
+      continue;
+    }
     salida[idWeb] = { precio, stock: true };
     log(`${idWeb}: $${antes ?? "-"} -> $${precio}`);
   }
@@ -149,6 +158,7 @@ async function main() {
       `const PRECIOS_ELIT = ${JSON.stringify(ordenado, null, 2)};\n`
   );
   log(`Listo: ${Object.keys(ordenado).length} productos en ${SALIDA}.`);
+  if (aPerdida.length) await writeFile(AVISOS, aPerdida.join("\n") + "\n");
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {

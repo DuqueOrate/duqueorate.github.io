@@ -433,7 +433,7 @@ const PRODUCTS = [
   {
     "id": "DO-MON-001",
     "nombre": "Monitor AOC 22B2HM2 21,5\" Full HD 100Hz",
-    "detalle": "Panel VA Full HD de 21,5\" a 100Hz, con HDMI y VGA. Para estudio, oficina y home office.",
+    "detalle": "Panel VA Full HD de 21,5\" a 100Hz, con HDMI y VGA. Para estudio, oficina y home office. Viene con enchufe americano.",
     "fotos": [
       "img/productos/AOC_22B2HM2_1.webp",
       "img/productos/AOC_22B2HM2_2.webp",
@@ -449,7 +449,7 @@ const PRODUCTS = [
   {
     "id": "DO-MON-002",
     "nombre": "Monitor AOC 24B30H2 23,8\" IPS Full HD 100Hz",
-    "detalle": "Panel IPS de 23,8\" con buenos colores y bordes finos, a 100Hz. Para oficina, estudio y home office.",
+    "detalle": "Panel IPS de 23,8\" con buenos colores y bordes finos, a 100Hz. Para oficina, estudio y home office. Viene con enchufe americano.",
     "fotos": [
       "img/productos/AOC_24B30H2_1.webp",
       "img/productos/AOC_24B30H2_2.webp",
@@ -465,7 +465,7 @@ const PRODUCTS = [
   {
     "id": "DO-MON-003",
     "nombre": "Monitor gamer AOC G2790VX 27\" Full HD 144Hz",
-    "detalle": "27\" Full HD a 144Hz y 1ms, compatible con FreeSync. Para jugar y para trabajar con pantalla grande.",
+    "detalle": "27\" Full HD a 144Hz y 1ms, compatible con FreeSync. Para jugar y para trabajar con pantalla grande. Viene con enchufe americano.",
     "fotos": [
       "img/productos/AOC_G2790VX_1.webp",
       "img/productos/AOC_G2790VX_2.webp",

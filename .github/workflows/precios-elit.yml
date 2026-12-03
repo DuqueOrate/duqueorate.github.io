@@ -18,6 +18,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: precios-elit
@@ -37,6 +38,20 @@ jobs:
           PRECIOS_CONFIG: ${{ secrets.PRECIOS_CONFIG }}
           FORZAR: ${{ inputs.forzar }}
         run: node scripts/actualizar-precios.mjs
+      - name: Avisar si algún producto quedó a pérdida
+        if: hashFiles('avisos-perdida.txt') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          titulo="Productos ocultos por quedar a pérdida ($(date -u +%d/%m/%Y))"
+          {
+            echo "La tarea de precios ocultó estos productos porque, con su precio máximo actual, Elit los cobra más de lo que se venden (por ejemplo, porque terminó una oferta):"
+            echo
+            sed 's/^/- /' avisos-perdida.txt
+            echo
+            echo "Para volver a mostrarlos, hay que subir su techo en data/precios-maximos.json o sacarlos de la web."
+          } > "$RUNNER_TEMP/aviso.md"
+          gh issue create --title "$titulo" --body-file "$RUNNER_TEMP/aviso.md" --assignee "${{ github.repository_owner }}" || gh issue create --title "$titulo" --body-file "$RUNNER_TEMP/aviso.md"
       - name: Bajar fotos nuevas de Elit
         run: node scripts/bajar-fotos.mjs
       - name: Publicar si cambió algo
