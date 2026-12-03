@@ -20,7 +20,7 @@ const CONFIG = {
   ],
   maxPorItem: 99,
   // Analítica (Google Analytics 4). Pegá acá el "ID de medición" (empieza con G-). Vacío = no se mide nada.
-  ga4: "",
+  ga4: "G-ZQ63L2NZ89",
   // Productos sin stock: se muestran como "Consultar disponibilidad" hasta este límite; el resto se oculta
   sinStockMax: 3, // como máximo, cuántos a la vez
   sinStockDias: 10, // pasados estos días sin stock, se ocultan del todo
@@ -30,7 +30,7 @@ const CONFIG = {
   cuit: "",
   factura: "Emitimos factura C",
   // Data Fiscal de ARCA: pegá el link y la imagen del QR que te da ARCA. Vacío = no se muestra.
-  dataFiscal: { link: "", imagen: "" },
+  dataFiscal: { link: "http://qr.afip.gob.ar/?qr=TDhpG-NNVMKEGHP-Psn9XA,,", imagen: "https://www.afip.gob.ar/images/f960/DATAWEB.jpg" },
 };
 
 // Zonas de entrega. costo: número en pesos, 0 = gratis, null = "A coordinar".
