@@ -416,6 +416,9 @@ html.sin-scroll,html.sin-scroll body{overflow:hidden}
   .grid .card-foot{flex-wrap:wrap;flex-direction:row;justify-content:flex-start;align-items:center}
   .grid .card-foot .add-btn{order:-1}
   .grid .card-foot .price-box,.grid .card-foot .price{text-align:left;align-items:flex-start}
+  /* Portada y resto del sitio: ningún "+" a la derecha */
+  .tile .tile-foot{justify-content:flex-start;gap:12px}
+  .add-btn{order:-1}
   /* Descripción en 2 renglones; "Más info" la abre entera */
   .card .detalle{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
   .card.info-abierta .detalle{display:block;-webkit-line-clamp:unset;line-clamp:unset}
