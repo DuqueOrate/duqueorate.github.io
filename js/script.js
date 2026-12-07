@@ -274,6 +274,7 @@ function crearCard(item) {
   const h3 = document.createElement("h3");
   h3.append(linkFicha(item));
   const p = document.createElement("p");
+  p.className = "detalle";
   p.textContent = item.detalle;
   card.append(crearMedia(item, true));
   if (item.etiqueta || item.sinStock) {
@@ -283,6 +284,21 @@ function crearCard(item) {
     card.append(tag);
   }
   card.append(h3, p);
+
+  // En celular la descripción se corta a 2 renglones; "Más info" la muestra entera
+  if (item.detalle && item.detalle.length > 45) {
+    const mas = document.createElement("button");
+    mas.type = "button";
+    mas.className = "leer-mas";
+    mas.textContent = "Más info";
+    mas.setAttribute("aria-expanded", "false");
+    mas.addEventListener("click", () => {
+      const abierta = card.classList.toggle("info-abierta");
+      mas.setAttribute("aria-expanded", abierta);
+      mas.textContent = abierta ? "Menos info" : "Más info";
+    });
+    card.append(mas);
+  }
 
   if (item.componentes && item.componentes.length) {
     const ul = document.createElement("ul");
@@ -746,6 +762,34 @@ function iniciarModo() {
   aplicarModo(guardado, false);
 }
 
+// En celular, el selector "Casa / Estudio" – "Empresas" se ve solo arriba de todo y se esconde al bajar.
+// Al esconderlo se compensa el scroll para que la página no pegue un salto.
+function iniciarModoScroll() {
+  const header = $(".site-header");
+  const selector = $(".modo");
+  const celular = window.matchMedia("(max-width:860px)");
+  let escondido = false;
+  const revisar = () => {
+    if (!celular.matches) {
+      if (escondido) { header.classList.remove("modo-oculto"); escondido = false; }
+      return;
+    }
+    const y = window.scrollY;
+    if (!escondido && y > 140) {
+      const alto = selector.offsetHeight + 10; // 10 = separación entre filas del header
+      header.classList.add("modo-oculto");
+      escondido = true;
+      window.scrollBy({ top: -alto, behavior: "instant" });
+    } else if (escondido && y < 10) {
+      header.classList.remove("modo-oculto");
+      escondido = false;
+    }
+  };
+  window.addEventListener("scroll", revisar, { passive: true });
+  celular.addEventListener("change", revisar);
+  revisar();
+}
+
 // ---------- Cotizador para empresas ----------
 function iniciarCotizador() {
   const form = $("#cotizador-form");
@@ -923,6 +967,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderFiltros();
   renderZonas();
   iniciarModo(); // dibuja portada, productos y kits según el modo guardado
+  iniciarModoScroll();
   iniciarMenu();
   iniciarFormulario();
   iniciarCarrito();

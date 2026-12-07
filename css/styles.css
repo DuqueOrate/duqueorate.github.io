@@ -406,3 +406,23 @@ html.sin-scroll,html.sin-scroll body{overflow:hidden}
   .ficha-cerrar{margin-bottom:-50px}
 }
 .ficha [hidden]{display:none}
+/* ===== Ajustes de celular (07/12/2026) ===== */
+/* Botón "Más info": solo existe en celular, donde la descripción se corta */
+.leer-mas{display:none}
+@media (max-width:560px){
+  /* Siempre 2 columnas, así el "+" de la derecha se puede espejar sin depender del ancho */
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* Columna derecha: "+" a la izquierda y precio a la derecha, para que no lo tape el botón de WhatsApp */
+  .grid .card:nth-child(even) .card-foot{flex-direction:row-reverse}
+  .grid .card:nth-child(even) .card-foot .price-box,.grid .card:nth-child(even) .card-foot .price{text-align:right;align-items:flex-end}
+  /* Descripción en 2 renglones; "Más info" la abre entera */
+  .card .detalle{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+  .card.info-abierta .detalle{display:block;-webkit-line-clamp:unset;line-clamp:unset}
+  .leer-mas{display:block;align-self:flex-start;-webkit-appearance:none;appearance:none;border:none;background:none;padding:6px 0;margin:-4px 0 0;font:inherit;font-size:.82rem;font-weight:700;color:var(--verde);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+}
+/* Selector "Casa / Estudio" – "Empresas": en celular se esconde al bajar (lo maneja iniciarModoScroll en script.js) */
+@media (max-width:860px){
+  .site-header.modo-oculto .modo{display:none}
+  /* La compensación del scroll la hace el JS; sin esto Chrome compensa también y la página retrocede */
+  html{overflow-anchor:none}
+}
