@@ -412,9 +412,9 @@ html.sin-scroll,html.sin-scroll body{overflow:hidden}
 @media (max-width:560px){
   /* Siempre 2 columnas, así el "+" de la derecha se puede espejar sin depender del ancho */
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  /* Columna derecha: "+" a la izquierda y precio a la derecha, para que no lo tape el botón de WhatsApp */
-  .grid .card:nth-child(even) .card-foot{flex-direction:row-reverse}
-  .grid .card:nth-child(even) .card-foot .price-box,.grid .card:nth-child(even) .card-foot .price{text-align:right;align-items:flex-end}
+  /* "+" siempre a la derecha de la tarjeta, en las dos columnas (si el precio no entra, baja al renglón de abajo) */
+  .grid .card-foot{flex-wrap:wrap;flex-direction:row}
+  .grid .card-foot .add-btn{margin-left:auto}
   /* Descripción en 2 renglones; "Más info" la abre entera */
   .card .detalle{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
   .card.info-abierta .detalle{display:block;-webkit-line-clamp:unset;line-clamp:unset}
