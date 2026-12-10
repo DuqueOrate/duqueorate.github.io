@@ -646,6 +646,17 @@ function iniciarFormulario() {
   });
 }
 
+// ---------- Links fijos de contacto (Contacto y pie): WhatsApp e Instagram ----------
+function iniciarLinksContacto() {
+  document.querySelectorAll('a[href^="https://wa.me/"]:not(#arrepentimiento):not([data-medido])').forEach((a) => {
+    a.dataset.medido = "1";
+    a.addEventListener("click", () => evento("contacto_whatsapp", { origen: a.closest("footer") ? "pie" : "seccion_contacto" }));
+  });
+  document.querySelectorAll('a[href*="instagram.com/duqueorate"]').forEach((a) => {
+    a.addEventListener("click", () => evento("click_instagram", { origen: a.closest("footer") ? "pie" : "seccion_contacto" }));
+  });
+}
+
 // ---------- Botón flotante de WhatsApp ----------
 function iniciarWhatsappFloat() {
   const btn = $("#wa-float");
@@ -978,6 +989,7 @@ document.addEventListener("DOMContentLoaded", () => {
   iniciarVerMas();
   iniciarHeroPlegable();
   $("#tile-wa").addEventListener("click", () => evento("contacto_whatsapp", { origen: "portada" }));
+  iniciarLinksContacto();
   iniciarLegal();
   publicarDatosProductos();
   iniciarFichas();
