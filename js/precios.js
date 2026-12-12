@@ -97,7 +97,8 @@ const PRECIOS_ELIT = {
   },
   "DO-MOU-002": {
     "precio": 36990,
-    "stock": true
+    "stock": false,
+    "sinStockDesde": "2026-12-12"
   },
   "DO-MOU-003": {
     "precio": 16990,
