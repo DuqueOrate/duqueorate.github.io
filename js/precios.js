@@ -50,7 +50,8 @@ const PRECIOS_ELIT = {
   },
   "DO-JOY-001": {
     "precio": 64490,
-    "stock": true
+    "stock": false,
+    "sinStockDesde": "2026-12-13"
   },
   "DO-KIT-001": {
     "precio": 72990,
