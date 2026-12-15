@@ -98,8 +98,7 @@ const PRECIOS_ELIT = {
   },
   "DO-MOU-002": {
     "precio": 36990,
-    "stock": false,
-    "sinStockDesde": "2026-12-12"
+    "stock": true
   },
   "DO-MOU-003": {
     "precio": 16990,
@@ -138,7 +137,8 @@ const PRECIOS_ELIT = {
   },
   "DO-PEN-004": {
     "precio": 21490,
-    "stock": true
+    "stock": false,
+    "sinStockDesde": "2026-12-15"
   },
   "DO-WEB-002": {
     "precio": 40990,
