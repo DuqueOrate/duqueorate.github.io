@@ -7,7 +7,8 @@ const PRECIOS_ELIT = {
   },
   "DO-AUR-002": {
     "precio": 27490,
-    "stock": true
+    "stock": false,
+    "sinStockDesde": "2026-12-19"
   },
   "DO-AUR-003": {
     "precio": 65990,
@@ -65,7 +66,7 @@ const PRECIOS_ELIT = {
     "stock": true
   },
   "DO-KIT-005": {
-    "precio": 71490,
+    "precio": 71990,
     "stock": true
   },
   "DO-KIT-006": {
@@ -123,7 +124,7 @@ const PRECIOS_ELIT = {
     "stock": true
   },
   "DO-PAR-004": {
-    "precio": 60990,
+    "precio": 61490,
     "stock": true
   },
   "DO-PEN-002": {
