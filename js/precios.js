@@ -29,15 +29,14 @@ const PRECIOS_ELIT = {
   },
   "DO-COM-001": {
     "precio": 38490,
-    "stock": false,
-    "sinStockDesde": "2026-12-21"
+    "stock": true
   },
   "DO-COM-002": {
     "precio": 20490,
     "stock": true
   },
   "DO-COM-003": {
-    "precio": 80490,
+    "precio": 80990,
     "stock": true
   },
   "DO-IMP-001": {
@@ -55,9 +54,8 @@ const PRECIOS_ELIT = {
     "sinStockDesde": "2026-12-13"
   },
   "DO-KIT-001": {
-    "precio": 72490,
-    "stock": false,
-    "motivo": "componente"
+    "precio": 72990,
+    "stock": true
   },
   "DO-KIT-003": {
     "precio": 31490,
@@ -86,8 +84,7 @@ const PRECIOS_ELIT = {
   },
   "DO-MON-001": {
     "precio": 154490,
-    "stock": false,
-    "sinStockDesde": "2026-12-18"
+    "stock": true
   },
   "DO-MON-002": {
     "precio": 184490,
@@ -130,7 +127,7 @@ const PRECIOS_ELIT = {
     "stock": true
   },
   "DO-PEN-002": {
-    "precio": 30490,
+    "precio": 30990,
     "stock": true
   },
   "DO-PEN-003": {
@@ -144,7 +141,7 @@ const PRECIOS_ELIT = {
     "sinStockDesde": "2026-12-15"
   },
   "DO-WEB-002": {
-    "precio": 40490,
+    "precio": 40990,
     "stock": true
   }
 };
