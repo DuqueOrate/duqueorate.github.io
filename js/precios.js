@@ -37,7 +37,8 @@ const PRECIOS_ELIT = {
   },
   "DO-COM-003": {
     "precio": 80990,
-    "stock": true
+    "stock": false,
+    "sinStockDesde": "2026-12-23"
   },
   "DO-IMP-001": {
     "precio": 235000,
@@ -84,7 +85,8 @@ const PRECIOS_ELIT = {
   },
   "DO-MON-001": {
     "precio": 154490,
-    "stock": true
+    "stock": false,
+    "sinStockDesde": "2026-12-23"
   },
   "DO-MON-002": {
     "precio": 184490,
