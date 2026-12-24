@@ -12,7 +12,8 @@ const PRECIOS_ELIT = {
   },
   "DO-AUR-003": {
     "precio": 65990,
-    "stock": true
+    "stock": false,
+    "sinStockDesde": "2026-12-24"
   },
   "DO-AUR-004": {
     "precio": 41990,
@@ -37,22 +38,19 @@ const PRECIOS_ELIT = {
   },
   "DO-COM-003": {
     "precio": 80990,
-    "stock": false,
-    "sinStockDesde": "2026-12-23"
+    "stock": true
   },
   "DO-IMP-001": {
     "precio": 235000,
     "stock": true
   },
   "DO-IMP-002": {
-    "precio": 240000,
-    "stock": false,
-    "sinStockDesde": "2026-12-03"
+    "precio": 245000,
+    "stock": true
   },
   "DO-JOY-001": {
     "precio": 64490,
-    "stock": false,
-    "sinStockDesde": "2026-12-13"
+    "stock": true
   },
   "DO-KIT-001": {
     "precio": 72990,
