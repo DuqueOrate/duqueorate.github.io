@@ -70,7 +70,8 @@ const PRECIOS_ELIT = {
   },
   "DO-KIT-006": {
     "precio": 73490,
-    "stock": true
+    "stock": false,
+    "motivo": "componente"
   },
   "DO-KIT-007": {
     "precio": 93490,
@@ -79,7 +80,8 @@ const PRECIOS_ELIT = {
   },
   "DO-MEM-001": {
     "precio": 19490,
-    "stock": true
+    "stock": false,
+    "sinStockDesde": "2026-12-25"
   },
   "DO-MON-001": {
     "precio": 154490,
