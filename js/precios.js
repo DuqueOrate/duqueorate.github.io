@@ -2,7 +2,7 @@
 // Pisa el precio y la disponibilidad de catalogo.js para los productos que vienen de Elit.
 const PRECIOS_ELIT = {
   "DO-AUR-001": {
-    "precio": 64490,
+    "precio": 53990,
     "stock": true
   },
   "DO-AUR-002": {
@@ -70,8 +70,7 @@ const PRECIOS_ELIT = {
   },
   "DO-KIT-006": {
     "precio": 73490,
-    "stock": false,
-    "motivo": "componente"
+    "stock": true
   },
   "DO-KIT-007": {
     "precio": 93490,
@@ -80,8 +79,7 @@ const PRECIOS_ELIT = {
   },
   "DO-MEM-001": {
     "precio": 19490,
-    "stock": false,
-    "sinStockDesde": "2026-12-25"
+    "stock": true
   },
   "DO-MON-001": {
     "precio": 154490,
@@ -98,9 +96,8 @@ const PRECIOS_ELIT = {
     "sinStockDesde": "2026-12-03"
   },
   "DO-MOU-002": {
-    "precio": 36490,
-    "stock": false,
-    "sinStockDesde": "2026-12-18"
+    "precio": 36990,
+    "stock": true
   },
   "DO-MOU-003": {
     "precio": 16990,
