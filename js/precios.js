@@ -7,8 +7,7 @@ const PRECIOS_ELIT = {
   },
   "DO-AUR-002": {
     "precio": 27490,
-    "stock": false,
-    "sinStockDesde": "2026-12-19"
+    "stock": true
   },
   "DO-AUR-003": {
     "precio": 65990,
@@ -70,7 +69,8 @@ const PRECIOS_ELIT = {
   },
   "DO-KIT-006": {
     "precio": 73490,
-    "stock": true
+    "stock": false,
+    "motivo": "componente"
   },
   "DO-KIT-007": {
     "precio": 93490,
@@ -79,7 +79,8 @@ const PRECIOS_ELIT = {
   },
   "DO-MEM-001": {
     "precio": 19490,
-    "stock": true
+    "stock": false,
+    "sinStockDesde": "2026-12-29"
   },
   "DO-MON-001": {
     "precio": 154490,
@@ -100,9 +101,8 @@ const PRECIOS_ELIT = {
     "stock": true
   },
   "DO-MOU-003": {
-    "precio": 16990,
-    "stock": false,
-    "sinStockDesde": "2026-12-03"
+    "precio": 17490,
+    "stock": true
   },
   "DO-MOU-004": {
     "precio": 35990,
