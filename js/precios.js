@@ -119,7 +119,8 @@ const PRECIOS_ELIT = {
   },
   "DO-PAR-003": {
     "precio": 17490,
-    "stock": true
+    "stock": false,
+    "sinStockDesde": "2026-12-30"
   },
   "DO-PAR-004": {
     "precio": 61490,
